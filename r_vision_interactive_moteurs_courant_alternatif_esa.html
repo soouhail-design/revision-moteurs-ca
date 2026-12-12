@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Révision ESA | Moteurs à Courant Alternatif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        industrial: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- EN-TÊTE & BARRE DE PROGRESSION -->
+    <header class="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo & Titre -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-industrial-600 text-white p-2 rounded-xl shadow-md shadow-industrial-600/20">
+                        <i data-lucide="cpu" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-industrial-100 text-industrial-700 dark:bg-industrial-900/60 dark:text-industrial-300">OFPPT • ESA</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Module M22</span>
+                        </div>
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Moteurs à Courant Alternatif</h1>
+                    </div>
+                </div>
+
+                <!-- Contrôles droite : Progression & Thème -->
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <div class="hidden md:flex flex-col items-end">
+                        <div class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+                            <span>Progression révision</span>
+                            <span id="progress-text" class="font-bold text-industrial-600 dark:text-industrial-400">14%</span>
+                        </div>
+                        <div class="w-36 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-1">
+                            <div id="progress-bar" class="h-full bg-gradient-to-r from-industrial-500 to-emerald-500 transition-all duration-500 rounded-full" style="width: 14%"></div>
+                        </div>
+                    </div>
+
+                    <button id="theme-toggle" aria-label="Changer de thème" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors">
+                        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- NAVIGATION PAR ONGLETS -->
+            <nav class="flex overflow-x-auto no-scrollbar gap-1 sm:gap-2 pb-2 pt-1" aria-label="Sections de révision">
+                <button onclick="switchTab('sec1')" id="tab-sec1" class="tab-btn active flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-industrial-600 text-white shadow-sm">
+                    <i data-lucide="calculator" class="w-4 h-4"></i>
+                    <span>1. Constitution & Formules</span>
+                </button>
+                <button onclick="switchTab('sec_power')" id="tab-sec_power" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span>2. Bilan des Puissances</span>
+                </button>
+                <button onclick="switchTab('sec2')" id="tab-sec2" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="git-merge" class="w-4 h-4"></i>
+                    <span>3. Couplage (Plaque)</span>
+                </button>
+                <button onclick="switchTab('sec3')" id="tab-sec3" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="play-circle" class="w-4 h-4"></i>
+                    <span>4. Procédés Démarrage</span>
+                </button>
+                <button onclick="switchTab('sec_yd')" id="tab-sec_yd" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="workflow" class="w-4 h-4"></i>
+                    <span>5. Schémas Étoile-Triangle (Y-Δ)</span>
+                </button>
+                <button onclick="switchTab('sec4')" id="tab-sec4" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                    <span>6. Freinage & Appareils</span>
+                </button>
+                <button onclick="switchTab('sec5')" id="tab-sec5" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                    <span>7. Quiz EFF (8 QCM)</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- =====================================================================
+             SECTION 1 : CONSTITUTION & FORMULES FONDAMENTALES + CALCULATRICE
+        ====================================================================== -->
+        <section id="sec1" class="tab-content space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-industrial-600 dark:text-industrial-400">Chapitre 01</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Constitution & Formules Fondamentales</h2>
+                </div>
+                <button onclick="markCompleted('sec1')" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Marquer comme révisé</span>
+                </button>
+            </div>
+
+            <!-- Constitution Stator / Rotor -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+                            <i data-lucide="disc" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold">Le Stator (Inducteur)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Partie fixe du moteur</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                        Composé d'une carcasse et d'un circuit magnétique feuilleté comportant des encoches où sont logés <strong>3 enroulements (bobinages)</strong> décalés géométriquement de <span class="font-mono font-semibold text-industrial-600 dark:text-industrial-400">120°</span>.
+                    </p>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-800">
+                        <strong>Rôle :</strong> Alimenté par un réseau triphasé équilibré, il génère un <strong>champ magnétique tournant</strong> à la vitesse de synchronisme $N_s$.
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+                            <i data-lucide="refresh-cw" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold">Le Rotor (Induit)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Partie tournante entraînée par induction</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+                        <li class="flex items-start gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-semibold text-xs mt-0.5">Cage d'écureuil</span>
+                            <span>Barres conductrices (aluminium ou cuivre) court-circuitées par deux anneaux. Robuste, économique et sans entretien.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-900/50 text-purple-800 dark:text-purple-300 font-semibold text-xs mt-0.5">Rotor bobiné</span>
+                            <span>Enroulements triphasés reliés à 3 bagues et balais permettant d'insérer des résistances au démarrage (fort couple).</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Cartes des Formules Essentielles -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <span class="text-xs font-bold uppercase text-industrial-600 dark:text-industrial-400">1. Synchronisme</span>
+                    <div class="my-3 p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-center text-base font-bold">
+                        Ns = (60 × f) / p
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        <strong>Ns</strong> : tr/min • <strong>f</strong> : fréquence (Hz)<br><strong>p</strong> : nombre de paires de pôles
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <span class="text-xs font-bold uppercase text-industrial-600 dark:text-industrial-400">2. Glissement</span>
+                    <div class="my-3 p-3 rounded-xl bg-slate-900 text-amber-400 font-mono text-center text-base font-bold">
+                        g = (Ns - N) / Ns
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Sans unité ou en % (2% à 5% en charge).<br><strong>N</strong> : vitesse réelle du rotor (tr/min).
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <span class="text-xs font-bold uppercase text-industrial-600 dark:text-industrial-400">3. Puissance Absorbée</span>
+                    <div class="my-3 p-3 rounded-xl bg-slate-900 text-sky-400 font-mono text-center text-sm font-bold">
+                        Pa = √3 · U · I · cos(φ)
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        <strong>Pa</strong> en Watts (W) • <strong>U</strong> : tension composée (V) • <strong>I</strong> : courant de ligne (A).
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <span class="text-xs font-bold uppercase text-industrial-600 dark:text-industrial-400">4. Puissance Utile & η</span>
+                    <div class="my-3 p-3 rounded-xl bg-slate-900 text-purple-400 font-mono text-center text-sm font-bold">
+                        Pu = Cu · Ω  |  η = Pu / Pa
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        <strong>Cu</strong> : couple utile (N.m)<br><strong>Ω = 2π·N / 60</strong> (rad/s).
+                    </p>
+                </div>
+            </div>
+
+            <!-- CALCULATRICE INTERACTIVE -->
+            <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-industrial-950 text-white rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 rounded-xl bg-industrial-500/20 text-industrial-400 border border-industrial-500/30">
+                            <i data-lucide="sliders" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">Calculatrice Électrotechnique Interactive</h3>
+                            <p class="text-xs text-slate-400">Simulez un exercice d'examen en modifiant les paramètres nominaux du moteur</p>
+                        </div>
+                    </div>
+                    <button onclick="resetCalc()" class="self-start sm:self-auto text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+                        Exemple examen (17 kW)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Entrées -->
+                    <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Fréquence f (Hz)</label>
+                            <input type="number" id="calc-f" value="50" min="1" max="400" oninput="updateCalculator()" class="w-full px-3 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-industrial-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Paires de pôles (p)</label>
+                            <select id="calc-p" onchange="updateCalculator()" class="w-full px-3 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-industrial-500">
+                                <option value="1">p = 1 (2 pôles)</option>
+                                <option value="2" selected>p = 2 (4 pôles)</option>
+                                <option value="3">p = 3 (6 pôles)</option>
+                                <option value="4">p = 4 (8 pôles)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Vitesse rotor N (tr/min)</label>
+                            <input type="number" id="calc-n" value="1427" min="0" max="6000" oninput="updateCalculator()" class="w-full px-3 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-industrial-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Tension réseau U (V)</label>
+                            <select id="calc-u" onchange="updateCalculator()" class="w-full px-3 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-industrial-500">
+                                <option value="230">230 V Triphasé</option>
+                                <option value="400" selected>400 V Triphasé</option>
+                                <option value="690">690 V Triphasé</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Courant ligne I (A)</label>
+                            <input type="number" id="calc-i" value="35" min="0.1" step="0.1" oninput="updateCalculator()" class="w-full px-3 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-industrial-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Facteur cos(φ)</label>
+                            <input type="number" id="calc-cos" value="0.88" min="0.1" max="1" step="0.01" oninput="updateCalculator()" class="w-full px-3 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-industrial-500">
+                        </div>
+                    </div>
+
+                    <!-- Résultats en temps réel -->
+                    <div class="lg:col-span-5 bg-slate-950/70 rounded-2xl p-5 border border-slate-800 space-y-3">
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                            <span class="text-xs text-slate-400">Vitesse de synchronisme (Ns)</span>
+                            <span id="res-ns" class="font-mono font-bold text-lg text-emerald-400">1500 tr/min</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                            <span class="text-xs text-slate-400">Glissement (g)</span>
+                            <span id="res-g" class="font-mono font-bold text-lg text-amber-400">4.87 % (0.049)</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                            <span class="text-xs text-slate-400">Puissance absorbée (Pa)</span>
+                            <span id="res-pa" class="font-mono font-bold text-lg text-sky-400">21.34 kW</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-1">
+                            <span class="text-xs text-slate-400">Couplage (plaque 230/400V)</span>
+                            <span id="res-couplage" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                ÉTOILE (Y) recommandé
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION BILAN DES PUISSANCES & PERTES (TOUTES LES RÈGLES OFPPT)
+        ====================================================================== -->
+        <section id="sec_power" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-industrial-600 dark:text-industrial-400">Chapitre 02 • Règles Complètes du Cours</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Bilan des Puissances, Pertes & Rendement</h2>
+                </div>
+                <button onclick="markCompleted('sec_power')" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Marquer comme révisé</span>
+                </button>
+            </div>
+
+            <!-- 1. SCHÉMA DE FLUX DES PUISSANCES (ARBRE ÉNERGÉTIQUE SVG) -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <h3 class="text-base sm:text-lg font-bold mb-3 flex items-center gap-2">
+                    <i data-lucide="git-commit" class="w-5 h-5 text-industrial-600"></i>
+                    <span>Arbre Énergétique : Du Réseau Triphasé à l'Arbre Mécanique</span>
+                </h3>
+                <div class="bg-slate-950 rounded-xl p-3 sm:p-5 border border-slate-800 overflow-x-auto">
+                    <svg viewBox="0 0 820 260" class="w-full min-w-[680px] h-auto font-mono select-none">
+                        <!-- Étape 1 : Pa -->
+                        <rect x="10" y="95" width="150" height="70" rx="10" fill="#075985" stroke="#38bdf8" stroke-width="2"/>
+                        <text x="85" y="122" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">Pa (Absorbée)</text>
+                        <text x="85" y="142" fill="#bae6fd" font-size="11" text-anchor="middle">√3·U·I·cos(φ)</text>
+                        <text x="85" y="157" fill="#7dd3fc" font-size="10" text-anchor="middle">ou P1 + P2</text>
+
+                        <!-- Flèche Pa -> Ptr -->
+                        <line x1="160" y1="130" x2="290" y2="130" stroke="#38bdf8" stroke-width="4"/>
+                        <polygon points="285,123 298,130 285,137" fill="#38bdf8"/>
+
+                        <!-- Pertes Stator (Pjs en haut, Pfs en bas) -->
+                        <line x1="205" y1="130" x2="205" y2="62" stroke="#f43f5e" stroke-width="2.5"/>
+                        <polygon points="200,67 205,56 210,67" fill="#f43f5e"/>
+                        <rect x="135" y="10" width="140" height="44" rx="8" fill="#4c0519" stroke="#f43f5e" stroke-width="1.5"/>
+                        <text x="205" y="29" fill="#fda4af" font-size="11" font-weight="bold" text-anchor="middle">Pjs (Joule Stator)</text>
+                        <text x="205" y="45" fill="#fecdd3" font-size="10" text-anchor="middle">3/2·R·I² ou 3·r·J²</text>
+
+                        <line x1="245" y1="130" x2="245" y2="198" stroke="#f43f5e" stroke-width="2.5"/>
+                        <polygon points="240,193 245,204 250,193" fill="#f43f5e"/>
+                        <rect x="175" y="206" width="140" height="44" rx="8" fill="#4c0519" stroke="#f43f5e" stroke-width="1.5"/>
+                        <text x="245" y="225" fill="#fda4af" font-size="11" font-weight="bold" text-anchor="middle">Pfs (Pertes Fer)</text>
+                        <text x="245" y="241" fill="#fecdd3" font-size="10" text-anchor="middle">Constantes (Essai 0)</text>
+
+                        <!-- Étape 2 : Ptr -->
+                        <rect x="300" y="95" width="155" height="70" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+                        <text x="377" y="122" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">Ptr (Transmise)</text>
+                        <text x="377" y="142" fill="#bfdbfe" font-size="11" text-anchor="middle">Pa - Pjs - Pfs</text>
+                        <text x="377" y="157" fill="#93c5fd" font-size="10" text-anchor="middle">Ptr = Tem · Ωs</text>
+
+                        <!-- Flèche Ptr -> Pem -->
+                        <line x1="455" y1="130" x2="535" y2="130" stroke="#60a5fa" stroke-width="4"/>
+                        <polygon points="530,123 543,130 530,137" fill="#60a5fa"/>
+
+                        <!-- Pertes Joule Rotor Pjr en haut -->
+                        <line x1="495" y1="130" x2="495" y2="62" stroke="#f59e0b" stroke-width="2.5"/>
+                        <polygon points="490,67 495,56 500,67" fill="#f59e0b"/>
+                        <rect x="425" y="10" width="140" height="44" rx="8" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/>
+                        <text x="495" y="29" fill="#fcd34d" font-size="11" font-weight="bold" text-anchor="middle">Pjr (Joule Rotor)</text>
+                        <text x="495" y="45" fill="#fde68a" font-size="10" text-anchor="middle">Pjr = g · Ptr</text>
+
+                        <!-- Étape 3 : Pem -->
+                        <rect x="545" y="95" width="130" height="70" rx="10" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+                        <text x="610" y="120" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">Pem (Méca tot.)</text>
+                        <text x="610" y="139" fill="#a7f3d0" font-size="11" text-anchor="middle">(1 - g) · Ptr</text>
+                        <text x="610" y="155" fill="#6ee7b7" font-size="10" text-anchor="middle">Tem · Ω</text>
+
+                        <!-- Flèche Pem -> Pu -->
+                        <line x1="675" y1="130" x2="718" y2="130" stroke="#10b981" stroke-width="4"/>
+                        <polygon points="713,123 726,130 713,137" fill="#10b981"/>
+
+                        <!-- Pertes Mécaniques Pméc en bas -->
+                        <line x1="695" y1="130" x2="695" y2="198" stroke="#f43f5e" stroke-width="2.5"/>
+                        <polygon points="690,193 695,204 700,193" fill="#f43f5e"/>
+                        <rect x="615" y="206" width="160" height="44" rx="8" fill="#4c0519" stroke="#f43f5e" stroke-width="1.5"/>
+                        <text x="695" y="225" fill="#fda4af" font-size="11" font-weight="bold" text-anchor="middle">Pméc (Mécaniques)</text>
+                        <text x="695" y="241" fill="#fecdd3" font-size="10" text-anchor="middle">Frottements (≈ Pfs)</text>
+
+                        <!-- Étape 4 : Pu -->
+                        <rect x="728" y="95" width="84" height="70" rx="10" fill="#047857" stroke="#10b981" stroke-width="2.5"/>
+                        <text x="770" y="122" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">Pu</text>
+                        <text x="770" y="141" fill="#d1fae5" font-size="10" text-anchor="middle">Cu · Ω</text>
+                        <text x="770" y="156" fill="#a7f3d0" font-size="10" text-anchor="middle">Utile</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 2. FORMULES COMPLÈTES DU BILAN (GRILLE STRUCTURÉE OFPPT) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- BLOC A : Puissances Électriques & Méthode des 2 Wattmètres -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <span class="p-2 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400"><i data-lucide="zap" class="w-5 h-5"></i></span>
+                        <h3 class="font-bold text-base sm:text-lg">A. Puissances Électriques & 2 Wattmètres</h3>
+                    </div>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between items-center">
+                            <span class="font-semibold">Puissance Active (Absorbée) :</span>
+                            <span class="font-mono font-bold text-sky-600 dark:text-sky-400">Pa = √3 · U · I · cos(φ) [W]</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between items-center">
+                            <span class="font-semibold">Puissance Réactive :</span>
+                            <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">Q = √3 · U · I · sin(φ) [var]</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between items-center">
+                            <span class="font-semibold">Puissance Apparente :</span>
+                            <span class="font-mono font-bold text-purple-600 dark:text-purple-400">S = √3 · U · I = √(Pa² + Q²) [VA]</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between items-center">
+                            <span class="font-semibold">Facteur de puissance :</span>
+                            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">cos(φ) = Pa / S = Pa / √(Pa² + Q²)</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 space-y-1.5">
+                            <span class="font-bold text-amber-800 dark:text-amber-300 block">Méthode des deux Wattmètres (P1 et P2) :</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs pt-1">
+                                <div class="bg-white/80 dark:bg-slate-900 p-2 rounded-lg"><strong>Pa = P1 + P2</strong></div>
+                                <div class="bg-white/80 dark:bg-slate-900 p-2 rounded-lg"><strong>Q = √3 · (P1 - P2)</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOC B : Pertes Joule Statoriques Pjs (Cas Examen Crucial) -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <span class="p-2 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400"><i data-lucide="flame" class="w-5 h-5"></i></span>
+                        <h3 class="font-bold text-base sm:text-lg">B. Pertes Joule au Stator (Pjs) — 2 Cas</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Attention : la formule dépend de la manière dont la résistance est mesurée dans l'énoncé :</p>
+                    
+                    <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 space-y-1.5">
+                        <span class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300">Cas 1 : Résistance R mesurée entre 2 bornes de phase</span>
+                        <p class="text-xs text-slate-600 dark:text-slate-300">Quel que soit le couplage (Étoile ou Triangle), avec <strong>I</strong> le courant de ligne :</p>
+                        <div class="font-mono font-bold text-base text-emerald-700 dark:text-emerald-400 pt-1">
+                            Pjs = (3 / 2) · R · I²
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 space-y-2">
+                        <span class="text-xs font-bold uppercase text-amber-700 dark:text-amber-300">Cas 2 : Résistance r d'un seul enroulement</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+                            <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700">
+                                <span class="text-slate-400 block mb-1">Couplage Étoile (I = J) :</span>
+                                <strong class="text-sm text-amber-600 dark:text-amber-400">Pjs = 3 · r · I²</strong>
+                            </div>
+                            <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700">
+                                <span class="text-slate-400 block mb-1">Couplage Triangle (J = I/√3) :</span>
+                                <strong class="text-sm text-amber-600 dark:text-amber-400">Pjs = 3 · r · J² = r · I²</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOC C : Puissance Transmise, Rotor, Mécanique & Rendement -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <span class="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400"><i data-lucide="settings" class="w-5 h-5"></i></span>
+                        <h3 class="font-bold text-base sm:text-lg">C. Rotor, Puissance Mécanique & Couples</h3>
+                    </div>
+                    <div class="space-y-2.5 text-xs sm:text-sm">
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between items-center">
+                            <span>Puissance Transmise au rotor :</span>
+                            <span class="font-mono font-bold text-blue-600 dark:text-blue-400">Ptr = Pa - Pjs - Pfs</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between items-center">
+                            <span>Pertes Joule au Rotor :</span>
+                            <span class="font-mono font-bold text-amber-600 dark:text-amber-400">Pjr = g · Ptr</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between items-center">
+                            <span>Puissance Électromagnétique (Méca totale) :</span>
+                            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">Pem = Ptr - Pjr = (1 - g) · Ptr</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between items-center">
+                            <span>Puissance Utile (Mécanique sur l'arbre) :</span>
+                            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">Pu = Pem - Pméc = Pa - ∑pertes</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 font-mono text-xs">
+                            <div class="p-2.5 rounded-xl bg-slate-900 text-sky-300">
+                                <span class="text-slate-400 block">Couple Électromagnétique :</span>
+                                <strong>Cem = Ptr / Ωs = Pem / Ω</strong>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900 text-emerald-300">
+                                <span class="text-slate-400 block">Couple Utile & Pertes :</span>
+                                <strong>Cu = Pu / Ω  |  Cp = Cem - Cu</strong>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-600 text-white font-mono text-center font-bold">
+                            Rendement : η = Pu / Pa = Pu / (Pu + Pjs + Pfs + Pjr + Pméc)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOC D : Essai à Vide & Pertes Constantes -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <span class="p-2 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400"><i data-lucide="gauge" class="w-5 h-5"></i></span>
+                        <h3 class="font-bold text-base sm:text-lg">D. Essai à Vide & Pertes Constantes</h3>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        À vide, le moteur n'entraîne aucune charge mécanique : <strong>Pu0 = 0</strong>, <strong>Cu0 = 0</strong>, le glissement est quasi nul (<strong>g0 ≈ 0</strong> donc <strong>Pjr0 ≈ 0</strong>) et <strong>Nr ≈ Ns</strong>.
+                    </p>
+                    <div class="space-y-2.5 text-xs sm:text-sm font-mono">
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                            <span class="text-slate-500 dark:text-slate-400 font-sans block text-xs">Puissance absorbée à vide :</span>
+                            <strong>Pa0 = √3 · U · I0 · cos(φ0) = Pjs0 + Pfs + Pméc</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                            <span class="text-slate-500 dark:text-slate-400 font-sans block text-xs">Pertes constantes (Pertes collectives Pc) :</span>
+                            <strong class="text-purple-600 dark:text-purple-400">Pc = Pfs + Pméc = Pa0 - Pjs0</strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60">
+                            <span class="text-purple-800 dark:text-purple-300 font-sans font-semibold block text-xs mb-1">Si l'énoncé précise Pfs = Pméc :</span>
+                            <strong class="text-purple-700 dark:text-purple-300">Pfs = Pméc = (Pa0 - Pjs0) / 2</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. CALCULATRICE COMPLÈTE DU BILAN DE PUISSANCE (ÉTAPE PAR ÉTAPE) -->
+            <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-industrial-950 text-white rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                            <i data-lucide="calculator" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">Simulateur Complet du Bilan des Puissances</h3>
+                            <p class="text-xs text-slate-400">Entrez les données d'un problème d'examen pour obtenir le détail complet des pertes, puissances, couples et rendement</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Paramètres d'entrée -->
+                    <div class="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Tension U (V)</label>
+                            <input type="number" id="bp-u" value="400" oninput="calcPowerBalance()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Courant I (A)</label>
+                            <input type="number" id="bp-i" value="32" step="0.1" oninput="calcPowerBalance()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">cos(φ)</label>
+                            <input type="number" id="bp-cos" value="0.86" step="0.01" min="0" max="1" oninput="calcPowerBalance()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Fréquence f (Hz)</label>
+                            <input type="number" id="bp-f" value="50" oninput="calcPowerBalance()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Paires pôles (p)</label>
+                            <input type="number" id="bp-p" value="2" min="1" max="6" oninput="calcPowerBalance()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Vitesse N (tr/min)</label>
+                            <input type="number" id="bp-n" value="1440" oninput="calcPowerBalance()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm">
+                        </div>
+                        <div class="col-span-2 sm:col-span-2">
+                            <label class="block text-xs text-slate-400 mb-1">Type de résistance statorique</label>
+                            <select id="bp-rtype" onchange="calcPowerBalance()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm">
+                                <option value="bornes" selected>R entre 2 bornes de phase (3/2·R·I²)</option>
+                                <option value="enr_y">r d'un enroulement - Étoile (3·r·I²)</option>
+                                <option value="enr_d">r d'un enroulement - Triangle (r·I²)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Résistance (Ω)</label>
+                            <input type="number" id="bp-r" value="0.4" step="0.01" min="0" oninput="calcPowerBalance()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Pertes Fer Pfs (W)</label>
+                            <input type="number" id="bp-pfs" value="450" min="0" oninput="calcPowerBalance()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs text-slate-400 mb-1">Pertes Mécaniques Pméc (W)</label>
+                            <input type="number" id="bp-pmec" value="450" min="0" oninput="calcPowerBalance()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Résultats détaillés étape par étape -->
+                    <div class="lg:col-span-6 bg-slate-950/80 rounded-2xl p-5 border border-slate-800 grid grid-cols-2 gap-3 font-mono text-xs">
+                        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="text-slate-400 block font-sans">1. Puissance Absorbée (Pa)</span>
+                            <strong id="bp-res-pa" class="text-sm text-sky-400">19 062 W</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="text-slate-400 block font-sans">2. Réactive (Q) / Apparente (S)</span>
+                            <strong id="bp-res-qs" class="text-sm text-indigo-400">11.3 kVar / 22.2 kVA</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="text-slate-400 block font-sans">3. Pertes Joule Stator (Pjs)</span>
+                            <strong id="bp-res-pjs" class="text-sm text-rose-400">614.4 W</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="text-slate-400 block font-sans">4. Puissance Transmise (Ptr)</span>
+                            <strong id="bp-res-ptr" class="text-sm text-blue-400">17 998 W</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="text-slate-400 block font-sans">5. Glissement (g) & Pjr</span>
+                            <strong id="bp-res-pjr" class="text-sm text-amber-400">4.0% • 719.9 W</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="text-slate-400 block font-sans">6. Puissance Électromag. (Pem)</span>
+                            <strong id="bp-res-pem" class="text-sm text-teal-400">17 278 W</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-800/60">
+                            <span class="text-emerald-300 block font-sans">7. Puissance Utile (Pu)</span>
+                            <strong id="bp-res-pu" class="text-base text-emerald-400">16 828 W (16.83 kW)</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-800/60">
+                            <span class="text-emerald-300 block font-sans">8. Rendement (η) & Couple (Cu)</span>
+                            <strong id="bp-res-eta" class="text-sm text-emerald-400">88.3 % • 111.6 N.m</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 2 : COUPLAGE SUR LE RÉSEAU (PLAQUE À BORNES INTERACTIVE)
+        ====================================================================== -->
+        <section id="sec2" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-industrial-600 dark:text-industrial-400">Chapitre 02</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Couplage sur le Réseau & Plaque à Bornes</h2>
+                </div>
+                <button onclick="markCompleted('sec2')" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Marquer comme révisé</span>
+                </button>
+            </div>
+
+            <!-- Règle d'or du couplage -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border-l-4 border-emerald-500 shadow-sm">
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1">Couplage ÉTOILE (Y)</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Utilisé lorsque la tension composée du réseau ($U$) correspond à la <strong>plus grande tension</strong> inscrite sur la plaque signalétique.<br>
+                        <span class="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Ex : Réseau 400V / Moteur 230-400V</span>
+                    </p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border-l-4 border-amber-500 shadow-sm">
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1">Couplage TRIANGLE (Δ)</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Utilisé lorsque la tension composée du réseau ($U$) correspond à la <strong>plus petite tension</strong> inscrite sur la plaque signalétique.<br>
+                        <span class="font-mono text-amber-600 dark:text-amber-400 font-semibold">Ex : Réseau 230V / Moteur 230-400V</span>
+                    </p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border-l-4 border-rose-500 shadow-sm">
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1">Couplage IMPOSSIBLE</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Si la tension du réseau est <strong>supérieure à la plus grande tension</strong> du moteur (ex : Réseau 400V sur moteur 127/230V), le moteur grillera immédiatement.
+                    </p>
+                </div>
+            </div>
+
+            <!-- SIMULATEUR INTERACTIF DE PLAQUE À BORNES -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Contrôles du simulateur -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-industrial-100 text-industrial-700 dark:bg-industrial-900/50 dark:text-industrial-300">Simulateur Interactif</span>
+                            <h3 class="text-xl font-bold mt-2">Disposition des Barrettes</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                                Cliquez sur un couplage ou une tension réseau pour observer le placement des 3 barrettes en laiton sur la plaque à bornes normalisée.
+                            </p>
+                        </div>
+
+                        <!-- Sélection directe du couplage -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Choisir le couplage :</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="setTerminalCoupling('Y')" id="btn-coupling-Y" class="p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 font-bold text-sm flex flex-col items-center gap-1 transition-all">
+                                    <span class="text-lg font-mono">ÉTOILE (Y)</span>
+                                    <span class="text-xs font-normal opacity-80">Barrettes horizontales</span>
+                                </button>
+                                <button onclick="setTerminalCoupling('D')" id="btn-coupling-D" class="p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-300 font-bold text-sm flex flex-col items-center gap-1 transition-all">
+                                    <span class="text-lg font-mono">TRIANGLE (Δ)</span>
+                                    <span class="text-xs font-normal opacity-80">Barrettes verticales</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Test avec plaque signalétique 230/400V -->
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">2. Tester avec moteur 230V / 400V :</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="setNetworkVoltage(400)" id="btn-net-400" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-industrial-600 text-white shadow-sm transition-all">
+                                    Réseau 400 V
+                                </button>
+                                <button onclick="setNetworkVoltage(230)" id="btn-net-230" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 transition-all">
+                                    Réseau 230 V
+                                </button>
+                            </div>
+                            <p id="terminal-explanation" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Avec un réseau <strong>400 V</strong> sur un moteur <strong>230/400 V</strong>, chaque enroulement supporte <strong>230 V</strong> ($400 / \sqrt{3}$). On relie donc <strong>W2 - U2 - V2</strong> ensemble (point neutre) via 2 barrettes horizontales.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Schéma SVG de la Plaque à Bornes -->
+                    <div class="lg:col-span-7 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-950 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+                        <svg id="terminal-svg" viewBox="0 0 460 320" class="w-full max-w-md h-auto drop-shadow-md">
+                            <!-- Boîtier plaque à bornes -->
+                            <rect x="40" y="65" width="380" height="220" rx="18" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+                            <rect x="55" y="80" width="350" height="190" rx="12" fill="#0f172a"/>
+
+                            <!-- Lignes d'alimentation L1, L2, L3 -->
+                            <line x1="120" y1="15" x2="120" y2="125" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="230" y1="15" x2="230" y2="125" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="340" y1="15" x2="340" y2="125" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
+
+                            <text x="120" y="32" fill="#ef4444" font-family="JetBrains Mono" font-weight="bold" font-size="14" text-anchor="middle">L1</text>
+                            <text x="230" y="32" fill="#eab308" font-family="JetBrains Mono" font-weight="bold" font-size="14" text-anchor="middle">L2</text>
+                            <text x="340" y="32" fill="#3b82f6" font-family="JetBrains Mono" font-weight="bold" font-size="14" text-anchor="middle">L3</text>
+
+                            <!-- Enroulements internes (en pointillés diagonaux) -->
+                            <!-- Bobine 1 : U1 -> U2 -->
+                            <line x1="120" y1="125" x2="230" y2="225" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6,4"/>
+                            <!-- Bobine 2 : V1 -> V2 -->
+                            <line x1="230" y1="125" x2="340" y2="225" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6,4"/>
+                            <!-- Bobine 3 : W1 -> W2 -->
+                            <line x1="340" y1="125" x2="120" y2="225" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6,4"/>
+
+                            <!-- GROUPE BARRETTES ÉTOILE (Y) - Horizontales en bas -->
+                            <g id="bars-star" class="transition-opacity duration-300">
+                                <rect x="108" y="213" width="134" height="24" rx="12" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+                                <rect x="218" y="213" width="134" height="24" rx="12" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+                            </g>
+
+                            <!-- GROUPE BARRETTES TRIANGLE (Δ) - Verticales -->
+                            <g id="bars-delta" class="opacity-0 transition-opacity duration-300">
+                                <rect x="108" y="113" width="24" height="124" rx="12" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+                                <rect x="218" y="113" width="24" height="124" rx="12" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+                                <rect x="328" y="113" width="24" height="124" rx="12" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+                            </g>
+
+                            <!-- Bornes supérieures : U1, V1, W1 -->
+                            <circle cx="120" cy="125" r="11" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+                            <circle cx="230" cy="125" r="11" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+                            <circle cx="340" cy="125" r="11" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+
+                            <text x="92" y="129" fill="#f8fafc" font-family="JetBrains Mono" font-weight="bold" font-size="14" text-anchor="end">U1</text>
+                            <text x="202" y="129" fill="#f8fafc" font-family="JetBrains Mono" font-weight="bold" font-size="14" text-anchor="end">V1</text>
+                            <text x="368" y="129" fill="#f8fafc" font-family="JetBrains Mono" font-weight="bold" font-size="14" text-anchor="start">W1</text>
+
+                            <!-- Bornes inférieures : W2, U2, V2 -->
+                            <circle cx="120" cy="225" r="11" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+                            <circle cx="230" cy="225" r="11" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+                            <circle cx="340" cy="225" r="11" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+
+                            <text x="92" y="230" fill="#94a3b8" font-family="JetBrains Mono" font-weight="bold" font-size="14" text-anchor="end">W2</text>
+                            <text x="230" y="256" fill="#94a3b8" font-family="JetBrains Mono" font-weight="bold" font-size="14" text-anchor="middle">U2</text>
+                            <text x="368" y="230" fill="#94a3b8" font-family="JetBrains Mono" font-weight="bold" font-size="14" text-anchor="start">V2</text>
+                        </svg>
+                        <div class="mt-2 flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Barrettes de couplage</span>
+                            <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-slate-500 inline-block"></span> Enroulements décalés</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 3 : PROCÉDÉS DE DÉMARRAGE
+        ====================================================================== -->
+        <section id="sec3" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-industrial-600 dark:text-industrial-400">Chapitre 03</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Procédés de Démarrage des Moteurs</h2>
+                </div>
+                <button onclick="markCompleted('sec3')" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Marquer comme révisé</span>
+                </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-start gap-3">
+                <i data-lucide="zap" class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+                <p class="text-sm text-amber-900 dark:text-amber-200">
+                    <strong>Problématique industrielle :</strong> Lors d'un démarrage direct, un moteur asynchrone absorbe une pointe de courant de <strong>4 à 8 fois son courant nominal ($I_n$)</strong>, ce qui provoque des chutes de tension sur le réseau.
+                </p>
+            </div>
+
+            <!-- Cartes des procédés -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Carte 1 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300">1 & 2 Sens</span>
+                            <span class="text-xs font-mono text-slate-400">Petite puissance</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">Démarrage Direct</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Branchement direct du stator sur le réseau en un seul temps. Pour inverser le sens de rotation, on <strong>permute deux phases</strong> (KM1 / KM2) avec un verrouillage mécanique et électrique obligatoire.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div class="bg-slate-50 dark:bg-slate-800 p-2 rounded-lg">
+                            <span class="text-slate-400 block">Courant Id</span>
+                            <strong class="text-rose-500">4 à 8 · In</strong>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800 p-2 rounded-lg">
+                            <span class="text-slate-400 block">Couple Cd</span>
+                            <strong class="text-emerald-500">1,5 à 2 · Cn</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carte 2 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">2 Temps</span>
+                            <span class="text-xs font-mono text-slate-400">Démarrage à vide</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">Étoile - Triangle (Y - Δ)</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            <strong>1er temps :</strong> Couplage Étoile (tension divisée par $\sqrt{3}$).<br>
+                            <strong>2e temps :</strong> Après temporisation, passage en Triangle (pleine tension). Exige un moteur dont le couplage nominal est <strong>Triangle</strong>.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div class="bg-slate-50 dark:bg-slate-800 p-2 rounded-lg">
+                            <span class="text-slate-400 block">Courant Id</span>
+                            <strong class="text-emerald-500">Divisé par 3</strong>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800 p-2 rounded-lg">
+                            <span class="text-slate-400 block">Couple Cd</span>
+                            <strong class="text-amber-500">Divisé par 3</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carte 3 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">Statorique</span>
+                            <span class="text-xs font-mono text-slate-400">Sans coupure</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">Résistances Statoriques</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Insertion de résistances en série avec le stator pour réduire la tension aux bornes des enroulements au démarrage, puis court-circuitage progressif par contacteur(s) après temporisation.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div class="bg-slate-50 dark:bg-slate-800 p-2 rounded-lg">
+                            <span class="text-slate-400 block">Courant Id</span>
+                            <strong class="text-sky-500">∝ U (réduit)</strong>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800 p-2 rounded-lg">
+                            <span class="text-slate-400 block">Couple Cd</span>
+                            <strong class="text-amber-500">∝ U² (faible)</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carte 4 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300">Rotorique</span>
+                            <span class="text-xs font-mono text-slate-400">Fortes charges</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">Résistances Rotoriques</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Réservé aux <strong>moteurs à rotor bobiné (à bagues)</strong>. L'insertion de résistances dans le circuit rotorique limite l'appel de courant tout en augmentant fortement le couple de démarrage.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div class="bg-slate-50 dark:bg-slate-800 p-2 rounded-lg">
+                            <span class="text-slate-400 block">Courant Id</span>
+                            <strong class="text-emerald-500">Faible (~2,5 In)</strong>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800 p-2 rounded-lg">
+                            <span class="text-slate-400 block">Couple Cd</span>
+                            <strong class="text-emerald-500">Très élevé (Cmax)</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carte 5 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300">2 Vitesses</span>
+                            <span class="text-xs font-mono text-slate-400">Dahlander / Séparés</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">Moteurs à 2 Vitesses</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            • <strong>Couplage Dahlander :</strong> 1 seul bobinage par phase (rapport de vitesse fixe <strong>1:2</strong>, ex: 1500 / 3000 tr/min).<br>
+                            • <strong>Enroulements séparés :</strong> 2 bobinages indépendants (rapports quelconques).
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                        Passage PV (Petite Vitesse) → GV (Grande Vitesse)
+                    </div>
+                </div>
+
+                <!-- Carte 6 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300">Monophasé</span>
+                            <span class="text-xs font-mono text-slate-400">230V 1~</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">Moteur Monophasé</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Un seul bobinage ne crée pas de champ tournant seul. On ajoute un <strong>enroulement auxiliaire</strong> en série avec un <strong>condensateur</strong> (permanent ou de démarrage) pour déphaser le courant de 90°.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                        Inversion de sens : inverser un des deux enroulements.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION Y-Δ : SCHÉMAS ÉTOILE-TRIANGLE INTERACTIFS (PUISSANCE & COMMANDE)
+        ====================================================================== -->
+        <section id="sec_yd" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-industrial-600 dark:text-industrial-400">Chapitre 04 • Schémas Normes IEC / OFPPT</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Démarrage Étoile-Triangle (Y - Δ) : Puissance & Commande</h2>
+                </div>
+                <button onclick="markCompleted('sec_yd')" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Marquer comme révisé</span>
+                </button>
+            </div>
+
+            <!-- PUPITRE DE COMMANDE DU SIMULATEUR PAS-À-PAS -->
+            <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-800 shadow-lg space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-industrial-500/20 text-industrial-300 border border-industrial-500/30">Simulateur Pas-à-Pas Temps Réel</span>
+                        <h3 class="text-lg sm:text-xl font-bold mt-1">Pilotage de l'Installation Étoile-Triangle (1 Sens)</h3>
+                    </div>
+                    <!-- Indicateurs d'état instantanés -->
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-mono">
+                        <div class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
+                            <span class="text-slate-400">Couplage :</span>
+                            <strong id="yd-stat-coupling" class="text-slate-300">ARRÊT (Hors tension)</strong>
+                        </div>
+                        <div class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
+                            <span class="text-slate-400">Courant ligne :</span>
+                            <strong id="yd-stat-current" class="text-sky-400">0 A</strong>
+                        </div>
+                        <div class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
+                            <span class="text-slate-400">Bobines :</span>
+                            <strong id="yd-stat-coils" class="text-amber-400">Aucune</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boutons des 5 étapes de simulation -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    <button onclick="setYDStep(1)" id="yd-btn-1" class="yd-step-btn p-3 rounded-xl text-left text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-slate-700 text-white flex items-center justify-center font-mono font-bold shrink-0">1</span>
+                        <span>Fermer Q1 & Q2 (Mise sous tension)</span>
+                    </button>
+                    <button onclick="setYDStep(2)" id="yd-btn-2" class="yd-step-btn p-3 rounded-xl text-left text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shrink-0">2</span>
+                        <span>Appuyer sur S1 (Phase Étoile Y)</span>
+                    </button>
+                    <button onclick="setYDStep(3)" id="yd-btn-3" class="yd-step-btn p-3 rounded-xl text-left text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-amber-600 text-white flex items-center justify-center font-mono font-bold shrink-0">3</span>
+                        <span>Fin Tempo T (Passage Triangle Δ)</span>
+                    </button>
+                    <button onclick="setYDStep(4)" id="yd-btn-4" class="yd-step-btn p-3 rounded-xl text-left text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center font-mono font-bold shrink-0">4</span>
+                        <span>Appuyer sur S0 (Arrêt normal)</span>
+                    </button>
+                    <button onclick="setYDStep(5)" id="yd-btn-5" class="yd-step-btn p-3 rounded-xl text-left text-xs font-semibold bg-slate-800 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-600 transition-all flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center font-mono font-bold shrink-0">5</span>
+                        <span>Simuler Défaut Thermique F1</span>
+                    </button>
+                </div>
+
+                <!-- Explication pédagogique de l'étape active -->
+                <div id="yd-step-desc" class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <strong>État initial (Repos) :</strong> Le sectionneur <strong>Q1</strong> et le disjoncteur <strong>Q2</strong> sont ouverts. Aucun courant ne circule dans le circuit de puissance ni dans le circuit de commande. Cliquez sur <strong>« 1. Fermer Q1 & Q2 »</strong> pour commencer.
+                </div>
+            </div>
+
+            <!-- GRILLE DES DEUX SCHÉMAS IEC (PUISSANCE À GAUCHE, COMMANDE À DROITE) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                
+                <!-- 1. SCHÉMA CIRCUIT DE PUISSANCE (SVG) -->
+                <div class="xl:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-900 text-white dark:bg-slate-800">Circuit de Puissance</span>
+                        <span class="text-xs font-mono text-slate-500">400V 3~ 50Hz</span>
+                    </div>
+                    <div class="flex-grow flex items-center justify-center bg-slate-950 rounded-xl p-2 sm:p-4 border border-slate-800 overflow-x-auto">
+                        <svg viewBox="0 0 500 540" class="w-full max-w-lg h-auto font-mono select-none">
+                            <!-- Réseau L1, L2, L3 (Toujours sous tension en haut) -->
+                            <text x="80" y="22" fill="#ef4444" font-size="14" font-weight="bold" text-anchor="middle">L1</text>
+                            <text x="140" y="22" fill="#eab308" font-size="14" font-weight="bold" text-anchor="middle">L2</text>
+                            <text x="200" y="22" fill="#3b82f6" font-size="14" font-weight="bold" text-anchor="middle">L3</text>
+
+                            <line x1="80" y1="30" x2="80" y2="65" stroke="#ef4444" stroke-width="3"/>
+                            <line x1="140" y1="30" x2="140" y2="65" stroke="#eab308" stroke-width="3"/>
+                            <line x1="200" y1="30" x2="200" y2="65" stroke="#3b82f6" stroke-width="3"/>
+
+                            <!-- Sectionneur porte-fusibles Q1 -->
+                            <text x="38" y="88" fill="#f8fafc" font-size="14" font-weight="bold">Q1</text>
+                            <line x1="74" y1="65" x2="86" y2="65" stroke="#94a3b8" stroke-width="2"/>
+                            <line x1="134" y1="65" x2="146" y2="65" stroke="#94a3b8" stroke-width="2"/>
+                            <line x1="194" y1="65" x2="206" y2="65" stroke="#94a3b8" stroke-width="2"/>
+                            <text x="70" y="62" fill="#94a3b8" font-size="10">1</text>
+                            <text x="130" y="62" fill="#94a3b8" font-size="10">3</text>
+                            <text x="190" y="62" fill="#94a3b8" font-size="10">5</text>
+
+                            <!-- Lames mobiles Q1 -->
+                            <g id="pwr-q1-blades" class="transition-all duration-300">
+                                <line id="pwr-q1-1" x1="65" y1="68" x2="80" y2="105" stroke="#64748b" stroke-width="3"/>
+                                <line id="pwr-q1-2" x1="125" y1="68" x2="140" y2="105" stroke="#64748b" stroke-width="3"/>
+                                <line id="pwr-q1-3" x1="185" y1="68" x2="200" y2="105" stroke="#64748b" stroke-width="3"/>
+                                <line x1="72" y1="86" x2="192" y2="86" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+                            </g>
+                            <text x="70" y="116" fill="#94a3b8" font-size="10">2</text>
+                            <text x="130" y="116" fill="#94a3b8" font-size="10">4</text>
+                            <text x="190" y="116" fill="#94a3b8" font-size="10">6</text>
+
+                            <!-- Fils aval Q1 vers KM1 et dérivation vers KM3 -->
+                            <g id="pwr-bus-q1" stroke="#475569" stroke-width="2.5" fill="none">
+                                <line x1="80" y1="105" x2="80" y2="175"/>
+                                <line x1="140" y1="105" x2="140" y2="175"/>
+                                <line x1="200" y1="105" x2="200" y2="175"/>
+                                <!-- Dérivation horizontale vers KM3 -->
+                                <polyline points="80,130 265,130 265,175"/>
+                                <polyline points="140,145 315,145 315,175"/>
+                                <polyline points="200,160 365,160 365,175"/>
+                                <circle cx="80" cy="130" r="3" fill="currentColor"/>
+                                <circle cx="140" cy="145" r="3" fill="currentColor"/>
+                                <circle cx="200" cy="160" r="3" fill="currentColor"/>
+                            </g>
+
+                            <!-- Contacteur de Ligne KM1 -->
+                            <text x="32" y="198" fill="#f8fafc" font-size="14" font-weight="bold">KM1</text>
+                            <line id="pwr-km1-1" x1="68" y1="176" x2="80" y2="210" stroke="#64748b" stroke-width="3"/>
+                            <line id="pwr-km1-2" x1="128" y1="176" x2="140" y2="210" stroke="#64748b" stroke-width="3"/>
+                            <line id="pwr-km1-3" x1="188" y1="176" x2="200" y2="210" stroke="#64748b" stroke-width="3"/>
+                            <line x1="74" y1="193" x2="194" y2="193" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+                            <!-- Contacteur Triangle KM3 -->
+                            <text x="225" y="198" fill="#f59e0b" font-size="14" font-weight="bold">KM3</text>
+                            <line id="pwr-km3-1" x1="253" y1="176" x2="265" y2="210" stroke="#64748b" stroke-width="3"/>
+                            <line id="pwr-km3-2" x1="303" y1="176" x2="315" y2="210" stroke="#64748b" stroke-width="3"/>
+                            <line id="pwr-km3-3" x1="353" y1="176" x2="365" y2="210" stroke="#64748b" stroke-width="3"/>
+
+                            <!-- Pont supérieur Étoile KM2 (Court-circuit étoile) -->
+                            <polyline id="pwr-star-bridge" points="405,175 405,155 475,155 475,175" stroke="#475569" stroke-width="2.5" fill="none"/>
+                            <line id="pwr-star-mid" x1="440" y1="155" x2="440" y2="175" stroke="#475569" stroke-width="2.5"/>
+                            <circle cx="440" cy="155" r="3" fill="#475569"/>
+
+                            <!-- Contacteur Étoile KM2 -->
+                            <text x="482" y="198" fill="#10b981" font-size="14" font-weight="bold">KM2</text>
+                            <line id="pwr-km2-1" x1="393" y1="176" x2="405" y2="210" stroke="#64748b" stroke-width="3"/>
+                            <line id="pwr-km2-2" x1="428" y1="176" x2="440" y2="210" stroke="#64748b" stroke-width="3"/>
+                            <line id="pwr-km2-3" x1="463" y1="176" x2="475" y2="210" stroke="#64748b" stroke-width="3"/>
+
+                            <!-- Liaison mécanique KM3 <-> KM2 (Triangle inversé) -->
+                            <line x1="359" y1="193" x2="399" y2="193" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,2"/>
+                            <polygon points="374,189 384,189 379,198" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+
+                            <!-- Fils aval KM1 vers U, V, W du moteur M1 -->
+                            <g id="pwr-uvw-lines" stroke="#475569" stroke-width="2.5">
+                                <line x1="80" y1="210" x2="80" y2="365"/>
+                                <line x1="140" y1="210" x2="140" y2="350"/>
+                                <line x1="200" y1="210" x2="200" y2="365"/>
+                            </g>
+
+                            <!-- Fils aval KM3 vers Relais Thermique F1 -->
+                            <g id="pwr-km3-f1" stroke="#475569" stroke-width="2.5">
+                                <line x1="265" y1="210" x2="265" y2="275"/>
+                                <line x1="315" y1="210" x2="315" y2="275"/>
+                                <line x1="365" y1="210" x2="365" y2="275"/>
+                            </g>
+
+                            <!-- Relais Thermique F1 (Placé dans la branche triangle/enroulements selon schéma OFPPT) -->
+                            <rect x="250" y="270" width="130" height="44" rx="4" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,3"/>
+                            <text x="225" y="297" fill="#f8fafc" font-size="14" font-weight="bold">F1</text>
+                            <g id="pwr-f1-elements" stroke="#475569" stroke-width="2.5" fill="none">
+                                <polyline points="265,275 265,285 275,285 275,299 265,299 265,315"/>
+                                <polyline points="315,275 315,285 325,285 325,299 315,299 315,315"/>
+                                <polyline points="365,275 365,285 375,285 375,299 365,299 365,315"/>
+                            </g>
+
+                            <!-- Connexions inférieures vers Z, X, Y et remontée vers KM2 -->
+                            <g id="pwr-zxy-lines" stroke="#475569" stroke-width="2.5" fill="none">
+                                <!-- Ligne Y (365 -> Y=200 bas) -->
+                                <polyline points="365,315 365,455 200,455 200,425"/>
+                                <polyline points="365,455 405,455 405,210"/>
+                                <circle cx="365" cy="455" r="3" fill="currentColor"/>
+
+                                <!-- Ligne X (315 -> X=140 bas) -->
+                                <polyline points="315,315 315,480 140,480 140,440"/>
+                                <polyline points="315,480 440,480 440,210"/>
+                                <circle cx="315" cy="480" r="3" fill="currentColor"/>
+
+                                <!-- Ligne Z (265 -> Z=80 bas) -->
+                                <polyline points="265,315 265,505 80,505 80,425"/>
+                                <polyline points="265,505 475,505 475,210"/>
+                                <circle cx="265" cy="505" r="3" fill="currentColor"/>
+                            </g>
+
+                            <!-- MOTEUR ASYNCHRONE TRIPHASÉ M1 (6 bornes : U-V-W et Z-X-Y) -->
+                            <text x="68" y="362" fill="#e2e8f0" font-size="12" font-weight="bold">U</text>
+                            <text x="128" y="346" fill="#e2e8f0" font-size="12" font-weight="bold">V</text>
+                            <text x="208" y="362" fill="#e2e8f0" font-size="12" font-weight="bold">W</text>
+
+                            <circle id="pwr-motor-circle" cx="140" cy="395" r="45" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+                            <text x="140" y="390" fill="#f8fafc" font-size="18" font-weight="bold" text-anchor="middle">M</text>
+                            <text x="140" y="410" fill="#94a3b8" font-size="13" font-weight="bold" text-anchor="middle">3 ~</text>
+                            <text x="140" y="427" id="pwr-motor-badge" fill="#64748b" font-size="10" font-weight="bold" text-anchor="middle">ARRÊT</text>
+                            <text x="58" y="400" fill="#f8fafc" font-size="14" font-weight="bold">M1</text>
+
+                            <text x="68" y="438" fill="#94a3b8" font-size="12" font-weight="bold">Z</text>
+                            <text x="128" y="452" fill="#94a3b8" font-size="12" font-weight="bold">X</text>
+                            <text x="208" y="438" fill="#94a3b8" font-size="12" font-weight="bold">Y</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 2. SCHÉMA CIRCUIT DE COMMANDE (SVG) -->
+                <div class="xl:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-industrial-600 text-white">Circuit de Commande & Signalisation</span>
+                        <span class="text-xs font-mono text-slate-500">24V ou 230V AC</span>
+                    </div>
+                    <div class="flex-grow flex items-center justify-center bg-slate-950 rounded-xl p-2 sm:p-4 border border-slate-800 overflow-x-auto">
+                        <svg viewBox="0 0 520 540" class="w-full max-w-lg h-auto font-mono select-none">
+                            <!-- Alimentation Phase L et Neutre N -->
+                            <text x="40" y="22" fill="#ef4444" font-size="14" font-weight="bold">L</text>
+                            <text x="40" y="525" fill="#3b82f6" font-size="14" font-weight="bold">N</text>
+
+                            <!-- Disjoncteur bipolaire Q2 -->
+                            <line x1="65" y1="17" x2="85" y2="17" stroke="#ef4444" stroke-width="2.5"/>
+                            <line id="cmd-q2-top" x1="85" y1="10" x2="115" y2="17" stroke="#64748b" stroke-width="2.5"/>
+                            <text x="95" y="34" fill="#f8fafc" font-size="12" font-weight="bold">Q2</text>
+
+                            <!-- Rail supérieur Phase (après Q2) -->
+                            <line id="cmd-rail-top" x1="115" y1="17" x2="475" y2="17" stroke="#475569" stroke-width="2.5"/>
+                            <!-- Rail inférieur Neutre -->
+                            <line id="cmd-rail-bot" x1="65" y1="520" x2="475" y2="520" stroke="#3b82f6" stroke-width="2.5"/>
+
+                            <!-- Chaîne de sécurité : ATU -> F1 (95-96) -> S0 -->
+                            <line id="cmd-w-sec1" x1="130" y1="17" x2="130" y2="45" stroke="#475569" stroke-width="2.5"/>
+                            
+                            <!-- ATU (Arrêt d'urgence NF) -->
+                            <line id="cmd-atu" x1="130" y1="45" x2="130" y2="75" stroke="#475569" stroke-width="2.5"/>
+                            <path d="M 122,60 A 7,7 0 0,1 122,48 Z" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+                            <text x="140" y="65" fill="#f8fafc" font-size="11" font-weight="bold">ATU</text>
+
+                            <!-- F1 (95-96 NF Relais thermique) -->
+                            <line id="cmd-w-sec2" x1="130" y1="75" x2="130" y2="95" stroke="#475569" stroke-width="2.5"/>
+                            <text x="115" y="96" fill="#94a3b8" font-size="9">95</text>
+                            <line id="cmd-f1-nc" x1="130" y1="95" x2="130" y2="125" stroke="#475569" stroke-width="2.5"/>
+                            <text x="115" y="128" fill="#94a3b8" font-size="9">96</text>
+                            <text x="142" y="114" fill="#f8fafc" font-size="11" font-weight="bold">F1</text>
+
+                            <!-- S0 (Bouton poussoir Arrêt NF) -->
+                            <line id="cmd-w-sec3" x1="130" y1="125" x2="130" y2="145" stroke="#475569" stroke-width="2.5"/>
+                            <line id="cmd-s0" x1="130" y1="145" x2="130" y2="175" stroke="#475569" stroke-width="2.5"/>
+                            <text x="142" y="164" fill="#f8fafc" font-size="11" font-weight="bold">S0</text>
+
+                            <!-- Bus commun après S0 -->
+                            <line id="cmd-bus-s0" x1="130" y1="175" x2="130" y2="195" stroke="#475569" stroke-width="2.5"/>
+                            <line id="cmd-bus-horiz1" x1="130" y1="195" x2="295" y2="195" stroke="#475569" stroke-width="2.5"/>
+
+                            <!-- S1 (Bouton Marche NO) & Auto-maintien KM1 (13-14) -->
+                            <line id="cmd-s1" x1="118" y1="205" x2="130" y2="235" stroke="#64748b" stroke-width="2.5"/>
+                            <text x="96" y="224" fill="#10b981" font-size="11" font-weight="bold">S1</text>
+
+                            <line id="cmd-km1-hold" x1="283" y1="205" x2="295" y2="235" stroke="#64748b" stroke-width="2.5"/>
+                            <text x="303" y="218" fill="#f8fafc" font-size="11" font-weight="bold">KM1</text>
+                            <text x="303" y="230" fill="#94a3b8" font-size="9">13-14</text>
+
+                            <!-- Bus commun après S1 / Auto-maintien KM1 -->
+                            <line id="cmd-bus-s1" x1="130" y1="235" x2="130" y2="255" stroke="#475569" stroke-width="2.5"/>
+                            <line id="cmd-bus-horiz2" x1="70" y1="255" x2="295" y2="255" stroke="#475569" stroke-width="2.5"/>
+                            <line id="cmd-w-km1-down" x1="295" y1="235" x2="295" y2="440" stroke="#475569" stroke-width="2.5"/>
+
+                            <!-- BRANCHE 1 (x=70) : Contact temporisé KM1 (55-56 NC) -> Verrouillage KM3 -> Bobine KM2 (Étoile) -->
+                            <line id="cmd-b1-1" x1="70" y1="255" x2="70" y2="275" stroke="#475569" stroke-width="2.5"/>
+                            <!-- Parachute temporisation KM1 55-56 -->
+                            <path d="M 56,283 A 10,10 0 0,0 56,297" fill="none" stroke="#eab308" stroke-width="1.5"/>
+                            <line id="cmd-km1-55-56" x1="70" y1="275" x2="70" y2="305" stroke="#475569" stroke-width="2.5"/>
+                            <text x="80" y="288" fill="#eab308" font-size="10" font-weight="bold">KM1(T)</text>
+                            <text x="80" y="300" fill="#94a3b8" font-size="9">55-56</text>
+
+                            <line id="cmd-b1-2" x1="70" y1="305" x2="70" y2="345" stroke="#475569" stroke-width="2.5"/>
+                            <!-- Verrouillage électrique KM3 (NF) -->
+                            <line id="cmd-km3-nc" x1="70" y1="345" x2="70" y2="375" stroke="#475569" stroke-width="2.5"/>
+                            <text x="80" y="364" fill="#f59e0b" font-size="10" font-weight="bold">KM3</text>
+
+                            <line id="cmd-b1-3" x1="70" y1="375" x2="70" y2="440" stroke="#475569" stroke-width="2.5"/>
+                            <!-- Bobine KM2 (Étoile) -->
+                            <rect id="cmd-coil-km2" x="50" y="440" width="40" height="28" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="2.5"/>
+                            <text x="70" y="458" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">KM2</text>
+                            <text x="70" y="482" fill="#10b981" font-size="9" text-anchor="middle">Étoile Y</text>
+                            <line x1="70" y1="468" x2="70" y2="520" stroke="#3b82f6" stroke-width="2"/>
+
+                            <!-- BRANCHE 2 (x=195) : Contact temporisé KM1 (67-68 NO) -> Verrouillage KM2 -> Bobine KM3 (Triangle) -->
+                            <line id="cmd-b2-1" x1="195" y1="255" x2="195" y2="275" stroke="#475569" stroke-width="2.5"/>
+                            <!-- Parachute temporisation KM1 67-68 -->
+                            <path d="M 181,283 A 10,10 0 0,1 181,297" fill="none" stroke="#eab308" stroke-width="1.5"/>
+                            <line id="cmd-km1-67-68" x1="183" y1="276" x2="195" y2="305" stroke="#64748b" stroke-width="2.5"/>
+                            <text x="205" y="288" fill="#eab308" font-size="10" font-weight="bold">KM1(T)</text>
+                            <text x="205" y="300" fill="#94a3b8" font-size="9">67-68</text>
+
+                            <line id="cmd-b2-2" x1="195" y1="305" x2="195" y2="345" stroke="#475569" stroke-width="2.5"/>
+                            <!-- Verrouillage électrique KM2 (NF) -->
+                            <line id="cmd-km2-nc" x1="195" y1="345" x2="195" y2="375" stroke="#475569" stroke-width="2.5"/>
+                            <text x="205" y="364" fill="#10b981" font-size="10" font-weight="bold">KM2</text>
+
+                            <line id="cmd-b2-3" x1="195" y1="375" x2="195" y2="440" stroke="#475569" stroke-width="2.5"/>
+                            <!-- Bobine KM3 (Triangle) -->
+                            <rect id="cmd-coil-km3" x="175" y="440" width="40" height="28" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="2.5"/>
+                            <text x="195" y="458" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">KM3</text>
+                            <text x="195" y="482" fill="#f59e0b" font-size="9" text-anchor="middle">Triangle Δ</text>
+                            <line x1="195" y1="468" x2="195" y2="520" stroke="#3b82f6" stroke-width="2"/>
+
+                            <!-- BRANCHE 3 (x=295) : Bobine KM1 (Contacteur de ligne + bloc temporisé) -->
+                            <rect id="cmd-coil-km1" x="275" y="440" width="40" height="28" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="2.5"/>
+                            <rect x="309" y="440" width="6" height="28" fill="#eab308"/>
+                            <text x="293" y="458" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">KM1</text>
+                            <text x="295" y="482" fill="#38bdf8" font-size="9" text-anchor="middle">Ligne + T</text>
+                            <line x1="295" y1="468" x2="295" y2="520" stroke="#3b82f6" stroke-width="2"/>
+
+                            <!-- SIGNALISATION (Voyants H1, H2, H3) -->
+                            <!-- H1 : Marche (Contact NO KM1) -->
+                            <line x1="365" y1="17" x2="365" y2="205" stroke="#475569" stroke-width="2"/>
+                            <line id="cmd-h1-sw" x1="355" y1="205" x2="365" y2="235" stroke="#64748b" stroke-width="2"/>
+                            <text x="372" y="224" fill="#94a3b8" font-size="9">KM1</text>
+                            <line id="cmd-h1-w" x1="365" y1="235" x2="365" y2="440" stroke="#475569" stroke-width="2"/>
+                            <circle id="cmd-lamp-h1" cx="365" cy="454" r="14" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+                            <line x1="355" y1="444" x2="375" y2="464" stroke="#64748b" stroke-width="1.5"/>
+                            <line x1="375" y1="444" x2="355" y2="464" stroke="#64748b" stroke-width="1.5"/>
+                            <text x="365" y="482" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">H1</text>
+                            <text x="365" y="494" fill="#94a3b8" font-size="8" text-anchor="middle">Marche</text>
+                            <line x1="365" y1="468" x2="365" y2="520" stroke="#3b82f6" stroke-width="2"/>
+
+                            <!-- H2 : Défaut Thermique (Contact NO F1 97-98) -->
+                            <line x1="420" y1="17" x2="420" y2="205" stroke="#475569" stroke-width="2"/>
+                            <line id="cmd-h2-sw" x1="410" y1="205" x2="420" y2="235" stroke="#64748b" stroke-width="2"/>
+                            <text x="427" y="218" fill="#94a3b8" font-size="9">F1</text>
+                            <text x="427" y="229" fill="#94a3b8" font-size="8">97-98</text>
+                            <line id="cmd-h2-w" x1="420" y1="235" x2="420" y2="440" stroke="#475569" stroke-width="2"/>
+                            <circle id="cmd-lamp-h2" cx="420" cy="454" r="14" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+                            <line x1="410" y1="444" x2="430" y2="464" stroke="#64748b" stroke-width="1.5"/>
+                            <line x1="430" y1="444" x2="410" y2="464" stroke="#64748b" stroke-width="1.5"/>
+                            <text x="420" y="482" fill="#ef4444" font-size="10" font-weight="bold" text-anchor="middle">H2</text>
+                            <text x="420" y="494" fill="#94a3b8" font-size="8" text-anchor="middle">Défaut</text>
+                            <line x1="420" y1="468" x2="420" y2="520" stroke="#3b82f6" stroke-width="2"/>
+
+                            <!-- H3 : Couplage Triangle (Contact NO KM3) -->
+                            <line x1="475" y1="17" x2="475" y2="205" stroke="#475569" stroke-width="2"/>
+                            <line id="cmd-h3-sw" x1="465" y1="205" x2="475" y2="235" stroke="#64748b" stroke-width="2"/>
+                            <text x="482" y="224" fill="#94a3b8" font-size="9">KM3</text>
+                            <line id="cmd-h3-w" x1="475" y1="235" x2="475" y2="440" stroke="#475569" stroke-width="2"/>
+                            <circle id="cmd-lamp-h3" cx="475" cy="454" r="14" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+                            <line x1="465" y1="444" x2="485" y2="464" stroke="#64748b" stroke-width="1.5"/>
+                            <line x1="485" y1="444" x2="465" y2="464" stroke="#64748b" stroke-width="1.5"/>
+                            <text x="475" y="482" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">H3</text>
+                            <text x="475" y="494" fill="#94a3b8" font-size="8" text-anchor="middle">Coupl. Δ</text>
+                            <line x1="475" y1="468" x2="475" y2="520" stroke="#3b82f6" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. CHRONOGRAMME DYNAMIQUE & VERROUILLAGES -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Chronogramme SVG -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="text-base sm:text-lg font-bold mb-3 flex items-center gap-2">
+                        <i data-lucide="activity" class="w-5 h-5 text-industrial-600"></i>
+                        <span>Chronogramme de Fonctionnement (S1, KM1, KM2, KM3, S0)</span>
+                    </h3>
+                    <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 overflow-x-auto">
+                        <svg viewBox="0 0 540 230" class="w-full h-auto font-mono">
+                            <!-- Lignes verticales de repère des phases -->
+                            <line x1="90" y1="15" x2="90" y2="210" stroke="#334155" stroke-dasharray="4,3"/>
+                            <line x1="170" y1="15" x2="170" y2="210" stroke="#334155" stroke-dasharray="4,3"/>
+                            <line x1="330" y1="15" x2="330" y2="210" stroke="#334155" stroke-dasharray="4,3"/>
+                            <line x1="470" y1="15" x2="470" y2="210" stroke="#334155" stroke-dasharray="4,3"/>
+
+                            <!-- Curseur de phase actif -->
+                            <rect id="chrono-cursor" x="20" y="15" width="70" height="195" fill="#0284c7" fill-opacity="0.15" stroke="#38bdf8" stroke-width="1.5" rx="4"/>
+
+                            <!-- En-têtes phases -->
+                            <text x="55" y="12" fill="#94a3b8" font-size="9" text-anchor="middle">Repos</text>
+                            <text x="130" y="12" fill="#10b981" font-size="9" font-weight="bold" text-anchor="middle">Impuls. S1</text>
+                            <text x="250" y="12" fill="#10b981" font-size="9" font-weight="bold" text-anchor="middle">Tempo T (Étoile Y)</text>
+                            <text x="400" y="12" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle">Régime Triangle Δ</text>
+                            <text x="505" y="12" fill="#ef4444" font-size="9" font-weight="bold" text-anchor="middle">Arrêt S0</text>
+
+                            <!-- Signal S1 -->
+                            <text x="15" y="42" fill="#e2e8f0" font-size="11" font-weight="bold">S1</text>
+                            <polyline points="45,45 90,45 90,28 130,28 130,45 525,45" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+
+                            <!-- Signal KM1 (Ligne) -->
+                            <text x="15" y="82" fill="#e2e8f0" font-size="11" font-weight="bold">KM1</text>
+                            <polyline points="45,85 90,85 90,68 470,68 470,85 525,85" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+
+                            <!-- Signal KM2 (Étoile) -->
+                            <text x="15" y="122" fill="#10b981" font-size="11" font-weight="bold">KM2 (Y)</text>
+                            <polyline points="45,125 90,125 90,108 330,108 330,125 525,125" fill="none" stroke="#10b981" stroke-width="2.5"/>
+
+                            <!-- Signal KM3 (Triangle) -->
+                            <text x="15" y="162" fill="#f59e0b" font-size="11" font-weight="bold">KM3 (Δ)</text>
+                            <polyline points="45,165 335,165 335,148 470,148 470,165 525,165" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+
+                            <!-- Signal S0 -->
+                            <text x="15" y="202" fill="#ef4444" font-size="11" font-weight="bold">S0</text>
+                            <polyline points="45,205 470,205 470,188 505,188 505,205 525,205" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Sécurité & Verrouillages -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="text-base sm:text-lg font-bold flex items-center gap-2 text-rose-600 dark:text-rose-400">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                        <span>Sécurité : Double Verrouillage KM2 / KM3</span>
+                    </h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Si le contacteur Étoile (<strong>KM2</strong>) et le contacteur Triangle (<strong>KM3</strong>) se ferment simultanément, cela provoque un <strong>court-circuit franc entre les trois phases L1, L2 et L3</strong>.
+                    </p>
+                    <div class="space-y-2.5 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                            <strong class="text-industrial-600 dark:text-industrial-400 block mb-0.5">1. Verrouillage Électrique :</strong>
+                            Insertion d'un contact auxiliaire <strong>NF de KM3</strong> dans la branche de la bobine <strong>KM2</strong>, et d'un contact <strong>NF de KM2</strong> dans la branche de <strong>KM3</strong>.
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                            <strong class="text-amber-600 dark:text-amber-400 block mb-0.5">2. Verrouillage Mécanique :</strong>
+                            Liaison physique (symbole triangle inversé $\nabla$) entre les équipages mobiles de <strong>KM2</strong> et <strong>KM3</strong> empêchant mécaniquement la fermeture simultanée.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. LÉGENDE COMPLÈTE DE LA NOMENCLATURE -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <h3 class="text-base sm:text-lg font-bold mb-4 flex items-center gap-2">
+                    <i data-lucide="list-checks" class="w-5 h-5 text-industrial-600"></i>
+                    <span>Nomenclature Complète de l'Installation Étoile-Triangle</span>
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-industrial-600 dark:text-industrial-400">Q1</span> — Sectionneur porte-fusibles (fusibles aM)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-industrial-600 dark:text-industrial-400">Q2</span> — Disjoncteur magnéto-thermique bipolaire (commande)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-rose-500">ATU</span> — Bouton coup de poing d'Arrêt d'Urgence (NF)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-amber-500">F1</span> — Relais thermique (95-96 NF sécurité, 97-98 NO défaut)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-sky-500">KM1</span> — Contacteur de ligne principal + bloc temporisé (T)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-emerald-500">KM2</span> — Contacteur de couplage Étoile (1er temps)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-amber-500">KM3</span> — Contacteur de couplage Triangle (2e temps)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-slate-700 dark:text-slate-300">S0 / S1</span> — Bouton poussoir Arrêt (NF) / Marche (NO)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-emerald-500">H1</span> — Voyant vert : Moteur en marche (KM1 fermé)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-rose-500">H2</span> — Voyant rouge : Défaut thermique F1 (97-98)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-amber-500">H3</span> — Voyant orange : Couplage Triangle Δ actif (KM3)
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <span class="font-mono font-bold text-industrial-600 dark:text-industrial-400">M1</span> — Moteur asynchrone triphasé à 6 bornes (U-V-W / Z-X-Y)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 4 : PROCÉDÉS DE FREINAGE & APPAREILLAGE
+        ====================================================================== -->
+        <section id="sec4" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-industrial-600 dark:text-industrial-400">Chapitre 04</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Procédés de Freinage & Appareillage</h2>
+                </div>
+                <button onclick="markCompleted('sec4')" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Marquer comme révisé</span>
+                </button>
+            </div>
+
+            <!-- 3 Procédés de Freinage -->
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="octagon" class="w-5 h-5 text-rose-500"></i>
+                <span>Les 3 Procédés de Freinage</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold mb-4">01</div>
+                    <h4 class="font-bold text-base mb-2">Freinage par Électro-aimant (Moteur-Frein)</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                        Un disque de frein est plaqué mécaniquement par des <strong>ressorts</strong> à l'arrêt (blocage mécanique même en cas de coupure de courant).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-xs text-emerald-800 dark:text-emerald-300">
+                        <strong>Avantage :</strong> Sécurité positive (levage, ponts roulants). L'alimentation de l'électro-aimant libère le rotor.
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold mb-4">02</div>
+                    <h4 class="font-bold text-base mb-2">Freinage par Contre-Courant</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                        Consiste à <strong>inverser deux phases</strong> alors que le moteur tourne encore, créant un champ tournant inverse qui freine violemment le rotor.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-800 dark:text-amber-300">
+                        <strong>Impératif :</strong> Utiliser un <strong>capteur de vitesse nulle (contact centrifuge)</strong> pour couper le circuit dès l'arrêt et éviter l'inversion de sens.
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold mb-4">03</div>
+                    <h4 class="font-bold text-base mb-2">Injection de Courant Continu</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                        On déconnecte le stator du réseau triphasé et on y injecte une <strong>basse tension continue (TBT)</strong>. Cela crée un champ magnétique fixe qui immobilise le rotor.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-xs text-sky-800 dark:text-sky-300">
+                        <strong>Avantage :</strong> Freinage doux et sans aucun risque de redémarrage en sens inverse.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appareillage de protection et commande -->
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 pt-2">
+                <i data-lucide="cpu" class="w-5 h-5 text-industrial-600"></i>
+                <span>Appareillage de Protection et de Commande</span>
+            </h3>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                                <th class="py-3.5 px-5">Composant & Repère</th>
+                                <th class="py-3.5 px-5">Fonction Principale</th>
+                                <th class="py-3.5 px-5">Détails Techniques (Examen)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                            <tr>
+                                <td class="py-4 px-5 font-bold text-slate-900 dark:text-white">
+                                    Sectionneur porte-fusibles <span class="font-mono text-industrial-600 dark:text-industrial-400">(Q)</span>
+                                </td>
+                                <td class="py-4 px-5 text-slate-600 dark:text-slate-300">Isolement & Protection courts-circuits</td>
+                                <td class="py-4 px-5 text-xs text-slate-500 dark:text-slate-400">
+                                    Manœuvre à vide uniquement. Équipé de <strong>fusibles type aM</strong> (accompagnement Moteur) qui supportent la pointe de démarrage. Contact de pré-coupure dans la commande.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 px-5 font-bold text-slate-900 dark:text-white">
+                                    Contacteur <span class="font-mono text-industrial-600 dark:text-industrial-400">(KM)</span>
+                                </td>
+                                <td class="py-4 px-5 text-slate-600 dark:text-slate-300">Commande de puissance à distance</td>
+                                <td class="py-4 px-5 text-xs text-slate-500 dark:text-slate-400">
+                                    Possède un pouvoir de coupure en charge. Bobine (A1-A2), pôles de puissance (1-2, 3-4, 5-6) et contacts auxiliaires (13-14 NO pour auto-maintien, 21-22 NF pour verrouillage).
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 px-5 font-bold text-slate-900 dark:text-white">
+                                    Relais thermique <span class="font-mono text-industrial-600 dark:text-industrial-400">(F)</span>
+                                </td>
+                                <td class="py-4 px-5 text-slate-600 dark:text-slate-300">Protection contre les surcharges</td>
+                                <td class="py-4 px-5 text-xs text-slate-500 dark:text-slate-400">
+                                    Fonctionne par bilames (effet Joule). Détecte les surcharges lentes et coupures de phase. Ouvre le contact auxiliaire <strong>NF (95-96)</strong> en série avec les bobines KM.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 5 : QUIZ D'AUTO-ÉVALUATION (PRÉPARATION EFF)
+        ====================================================================== -->
+        <section id="sec5" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-industrial-600 dark:text-industrial-400">Entraînement EFF</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Quiz d'Auto-Évaluation (8 Questions)</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-score-badge" class="px-3.5 py-1.5 rounded-xl font-mono text-sm font-bold bg-industrial-100 text-industrial-800 dark:bg-industrial-900/60 dark:text-industrial-300">
+                        Score : 0 / 8
+                    </span>
+                    <button onclick="resetQuiz()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                        Recommencer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Conteneur dynamique des questions -->
+            <div id="quiz-container" class="space-y-4"></div>
+
+            <!-- Carte bilan final du Quiz -->
+            <div id="quiz-summary" class="hidden bg-gradient-to-r from-industrial-700 to-emerald-700 text-white rounded-2xl p-6 shadow-lg">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold" id="quiz-final-title">Bilan de votre révision</h3>
+                        <p class="text-sm text-white/90 mt-1" id="quiz-final-msg">Vous avez terminé les 8 questions d'entraînement.</p>
+                    </div>
+                    <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition-colors shrink-0">
+                        Refaire le test
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>Filière : <strong>Électromécanique des Systèmes Automatisés (ESA)</strong> — OFPPT</span>
+            <span>Fiche de révision interactive • Moteurs à Courant Alternatif</span>
+        </div>
+    </footer>
+
+    <!-- LOGIQUE JAVASCRIPT -->
+    <script>
+        // Initialisation des icônes Lucide
+        lucide.createIcons();
+
+        // 1. GESTION DU MODE SOMBRE / CLAIR
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlEl = document.documentElement;
+
+        if (localStorage.getItem('esa-theme') === 'dark' || (!localStorage.getItem('esa-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlEl.classList.add('dark');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            localStorage.setItem('esa-theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        // 2. NAVIGATION PAR ONGLETS & BARRE DE PROGRESSION
+        const visitedSections = new Set(['sec1']);
+        const totalSections = 7;
+
+        function switchTab(sectionId) {
+            // Masquer toutes les sections
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            // Afficher la section choisie
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            // Mettre à jour les boutons d'onglets
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-industrial-600', 'text-white', 'shadow-sm', 'font-semibold');
+                btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800', 'font-medium');
+            });
+
+            const activeBtn = document.getElementById('tab-' + sectionId);
+            activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800', 'font-medium');
+            activeBtn.classList.add('bg-industrial-600', 'text-white', 'shadow-sm', 'font-semibold');
+
+            visitedSections.add(sectionId);
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function markCompleted(sectionId) {
+            visitedSections.add(sectionId);
+            const btn = document.getElementById('tab-' + sectionId);
+            if (!btn.querySelector('.done-dot')) {
+                const dot = document.createElement('span');
+                dot.className = 'done-dot w-2 h-2 rounded-full bg-emerald-400 ml-1';
+                btn.appendChild(dot);
+            }
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const pct = Math.round((visitedSections.size / totalSections) * 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+            document.getElementById('progress-text').textContent = pct + '%';
+        }
+
+        // 3. CALCULATRICE ÉLECTROTECHNIQUE INTERACTIVE
+        function updateCalculator() {
+            const f = parseFloat(document.getElementById('calc-f').value) || 50;
+            const p = parseInt(document.getElementById('calc-p').value) || 2;
+            const n = parseFloat(document.getElementById('calc-n').value) || 0;
+            const u = parseFloat(document.getElementById('calc-u').value) || 400;
+            const i = parseFloat(document.getElementById('calc-i').value) || 0;
+            const cosPhi = parseFloat(document.getElementById('calc-cos').value) || 0.85;
+
+            // Vitesse de synchronisme Ns
+            const ns = (60 * f) / p;
+            document.getElementById('res-ns').textContent = ns.toFixed(0) + ' tr/min';
+
+            // Glissement g
+            let g = 0;
+            if (ns > 0 && n <= ns) {
+                g = (ns - n) / ns;
+            }
+            const gPercent = (g * 100).toFixed(2);
+            document.getElementById('res-g').textContent = `${gPercent} % (${g.toFixed(3)})`;
+
+            // Puissance absorbée Pa = sqrt(3) * U * I * cos(phi)
+            const paWatts = Math.sqrt(3) * u * i * cosPhi;
+            const paKw = (paWatts / 1000).toFixed(2);
+            document.getElementById('res-pa').textContent = `${paKw} kW (${paWatts.toFixed(0)} W)`;
+
+            // Couplage recommandé pour plaque 230/400V
+            const couplageEl = document.getElementById('res-couplage');
+            if (u === 400) {
+                couplageEl.textContent = 'ÉTOILE (Y) recommandé';
+                couplageEl.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+            } else if (u === 230) {
+                couplageEl.textContent = 'TRIANGLE (Δ) recommandé';
+                couplageEl.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            } else {
+                couplageEl.textContent = 'Incompatible (Surtension !)';
+                couplageEl.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+            }
+        }
+
+        function resetCalc() {
+            document.getElementById('calc-f').value = 50;
+            document.getElementById('calc-p').value = 2;
+            document.getElementById('calc-n').value = 1427;
+            document.getElementById('calc-u').value = 400;
+            document.getElementById('calc-i').value = 35;
+            document.getElementById('calc-cos').value = 0.88;
+            updateCalculator();
+        }
+        updateCalculator();
+
+        // 3B. CALCULATRICE COMPLÈTE DU BILAN DES PUISSANCES
+        function calcPowerBalance() {
+            const U = parseFloat(document.getElementById('bp-u').value) || 0;
+            const I = parseFloat(document.getElementById('bp-i').value) || 0;
+            const cosPhi = Math.min(1, Math.max(0, parseFloat(document.getElementById('bp-cos').value) || 0));
+            const f = parseFloat(document.getElementById('bp-f').value) || 50;
+            const p = parseInt(document.getElementById('bp-p').value) || 2;
+            const N = parseFloat(document.getElementById('bp-n').value) || 0;
+            const rType = document.getElementById('bp-rtype').value;
+            const R = parseFloat(document.getElementById('bp-r').value) || 0;
+            const Pfs = parseFloat(document.getElementById('bp-pfs').value) || 0;
+            const Pméc = parseFloat(document.getElementById('bp-pmec').value) || 0;
+
+            const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+            const Pa = Math.sqrt(3) * U * I * cosPhi;
+            const Q = Math.sqrt(3) * U * I * sinPhi;
+            const S = Math.sqrt(3) * U * I;
+
+            let Pjs = 0;
+            if (rType === 'bornes') Pjs = 1.5 * R * I * I;
+            else if (rType === 'enr_y') Pjs = 3 * R * I * I;
+            else Pjs = R * I * I;
+
+            const Ptr = Math.max(0, Pa - Pjs - Pfs);
+            const Ns = (60 * f) / p;
+            const g = (Ns > 0 && N <= Ns) ? (Ns - N) / Ns : 0;
+            const Pjr = g * Ptr;
+            const Pem = Math.max(0, Ptr - Pjr);
+            const Pu = Math.max(0, Pem - Pméc);
+            const eta = Pa > 0 ? (Pu / Pa) * 100 : 0;
+            const omega = (2 * Math.PI * N) / 60;
+            const Cu = omega > 0 ? Pu / omega : 0;
+
+            document.getElementById('bp-res-pa').textContent = `${Pa.toFixed(0)} W (${(Pa/1000).toFixed(2)} kW)`;
+            document.getElementById('bp-res-qs').textContent = `${(Q/1000).toFixed(2)} kVar / ${(S/1000).toFixed(2)} kVA`;
+            document.getElementById('bp-res-pjs').textContent = `${Pjs.toFixed(1)} W`;
+            document.getElementById('bp-res-ptr').textContent = `${Ptr.toFixed(0)} W`;
+            document.getElementById('bp-res-pjr').textContent = `${(g*100).toFixed(2)}% • ${Pjr.toFixed(1)} W`;
+            document.getElementById('bp-res-pem').textContent = `${Pem.toFixed(0)} W`;
+            document.getElementById('bp-res-pu').textContent = `${Pu.toFixed(0)} W (${(Pu/1000).toFixed(2)} kW)`;
+            document.getElementById('bp-res-eta').textContent = `${eta.toFixed(1)} % • ${Cu.toFixed(1)} N.m`;
+        }
+        calcPowerBalance();
+
+        // 4. SIMULATEUR DE PLAQUE À BORNES (ÉTOILE / TRIANGLE)
+        function setTerminalCoupling(type) {
+            const barsStar = document.getElementById('bars-star');
+            const barsDelta = document.getElementById('bars-delta');
+            const btnY = document.getElementById('btn-coupling-Y');
+            const btnD = document.getElementById('btn-coupling-D');
+            const exp = document.getElementById('terminal-explanation');
+
+            if (type === 'Y') {
+                barsStar.classList.remove('opacity-0');
+                barsDelta.classList.add('opacity-0');
+
+                btnY.className = 'p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 font-bold text-sm flex flex-col items-center gap-1 transition-all';
+                btnD.className = 'p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-300 font-bold text-sm flex flex-col items-center gap-1 transition-all';
+
+                exp.innerHTML = 'En couplage <strong>ÉTOILE (Y)</strong>, deux barrettes horizontales relient <strong>W2 - U2 - V2</strong> pour former le point neutre. Chaque enroulement reçoit la tension simple <strong>V = U / √3</strong> (ex: 230V sur un réseau 400V).';
+            } else {
+                barsStar.classList.add('opacity-0');
+                barsDelta.classList.remove('opacity-0');
+
+                btnD.className = 'p-3.5 rounded-xl border-2 border-amber-500 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 font-bold text-sm flex flex-col items-center gap-1 transition-all';
+                btnY.className = 'p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-slate-700 dark:text-slate-300 font-bold text-sm flex flex-col items-center gap-1 transition-all';
+
+                exp.innerHTML = 'En couplage <strong>TRIANGLE (Δ)</strong>, trois barrettes verticales relient <strong>U1-W2</strong>, <strong>V1-U2</strong> et <strong>W1-V2</strong>. Chaque enroulement reçoit directement la pleine tension composée <strong>U</strong> du réseau (ex: 230V sur un réseau 230V).';
+            }
+        }
+
+        function setNetworkVoltage(volt) {
+            const btn400 = document.getElementById('btn-net-400');
+            const btn230 = document.getElementById('btn-net-230');
+            if (volt === 400) {
+                btn400.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-industrial-600 text-white shadow-sm transition-all';
+                btn230.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 transition-all';
+                setTerminalCoupling('Y');
+            } else {
+                btn230.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-industrial-600 text-white shadow-sm transition-all';
+                btn400.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 transition-all';
+                setTerminalCoupling('D');
+            }
+        }
+
+        // 5. QUIZ D'AUTO-ÉVALUATION EFF (8 QUESTIONS)
+        const quizData = [
+            {
+                q: "1. Un moteur asynchrone triphasé porte les indications 230V / 400V sur sa plaque signalétique. Quel couplage doit-on réaliser sur un réseau triphasé 400V ?",
+                options: [
+                    "Couplage Triangle (Δ) avec barrettes verticales",
+                    "Couplage Étoile (Y) avec barrettes horizontales",
+                    "Couplage Dahlander",
+                    "Aucun couplage n'est possible"
+                ],
+                correct: 1,
+                explanation: "La tension composée du réseau (400V) correspond à la plus grande tension de la plaque signalétique. Il faut donc coupler en Étoile (Y) afin que chaque enroulement reçoive V = 400 / √3 = 230V."
+            },
+            {
+                q: "2. Quelle est la vitesse de synchronisme (Ns) d'un moteur asynchrone possédant 4 pôles (p = 2) alimenté sous une fréquence de 50 Hz ?",
+                options: [
+                    "3000 tr/min",
+                    "1000 tr/min",
+                    "1500 tr/min",
+                    "750 tr/min"
+                ],
+                correct: 2,
+                explanation: "Ns = (60 × f) / p = (60 × 50) / 2 = 3000 / 2 = 1500 tr/min."
+            },
+            {
+                q: "3. Lors d'un démarrage Étoile-Triangle (Y-Δ), par combien sont divisés le courant de démarrage (Id) et le couple de démarrage (Cd) ?",
+                options: [
+                    "Divisés par √3 (environ 1,73)",
+                    "Divisés par 2",
+                    "Divisés par 3",
+                    "Restent identiques au démarrage direct"
+                ],
+                correct: 2,
+                explanation: "En étoile, la tension aux bornes de chaque enroulement est divisée par √3. Comme le courant et le couple sont proportionnels au carré de la tension en démarrage réduit, Id et Cd sont divisés par (√3)² = 3."
+            },
+            {
+                q: "4. Quel procédé de démarrage permet d'obtenir un très fort couple de démarrage tout en limitant le courant, mais nécessite un moteur à bagues ?",
+                options: [
+                    "Démarrage par élimination de résistances rotoriques",
+                    "Démarrage par élimination de résistances statoriques",
+                    "Démarrage Étoile-Triangle",
+                    "Démarrage direct semi-automatique"
+                ],
+                correct: 0,
+                explanation: "L'insertion de résistances dans le rotor bobiné (via bagues et balais) permet de décaler le couple maximal vers le démarrage tout en réduisant le courant appelé."
+            },
+            {
+                q: "5. Quel appareil est indispensable dans un circuit de freinage par contre-courant pour éviter que le moteur ne reparte en sens inverse ?",
+                options: [
+                    "Un relais thermique différentiel",
+                    "Un capteur de vitesse nulle (contact centrifuge)",
+                    "Un condensateur permanent",
+                    "Un sectionneur porte-fusibles gG"
+                ],
+                correct: 1,
+                explanation: "Le capteur de vitesse nulle (contact centrifuge) détecte l'arrêt exact du rotor et ouvre immédiatement le circuit de commande du contacteur de freinage."
+            },
+            {
+                q: "6. Quel type de cartouches fusibles doit-on placer dans un sectionneur Q pour protéger un moteur asynchrone ?",
+                options: [
+                    "Fusibles type gG (usage général)",
+                    "Fusibles type aM (accompagnement Moteur)",
+                    "Fusibles ultra-rapides UR",
+                    "Des barrettes de neutre"
+                ],
+                correct: 1,
+                explanation: "Les fusibles aM (accompagnement Moteur) sont conçus pour supporter la pointe d'intensité au démarrage (4 à 8 In) sans fondre, tout en protégeant contre les courts-circuits."
+            },
+            {
+                q: "7. Quel est le rôle du contact auxiliaire (95-96) situé sur le relais thermique F ?",
+                options: [
+                    "Assurer l'auto-maintien de la bobine KM1",
+                    "Allumer le voyant de mise sous tension",
+                    "Couper le circuit de commande en cas de surcharge moteur",
+                    "Inverser deux phases de puissance"
+                ],
+                correct: 2,
+                explanation: "Le contact 95-96 est un contact Normalement Fermé (NF) câblé en série dans le circuit de commande : en cas de surcharge prolongée, il s'ouvre et met hors tension les bobines des contacteurs."
+            },
+            {
+                q: "8. Un moteur asynchrone tourne à N = 1425 tr/min pour un champ tournant à Ns = 1500 tr/min. Quelle est la valeur de son glissement g ?",
+                options: [
+                    "2 %",
+                    "5 %",
+                    "7,5 %",
+                    "0,5 %"
+                ],
+                correct: 1,
+                explanation: "g = (Ns - N) / Ns = (1500 - 1425) / 1500 = 75 / 1500 = 0,05 soit 5 %."
+            }
+        ];
+
+        let userAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizData.forEach((item, qIdx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm';
+
+                let optionsHtml = '';
+                item.options.forEach((opt, oIdx) => {
+                    optionsHtml += `
+                        <button onclick="selectAnswer(${qIdx}, ${oIdx})" id="q${qIdx}-opt${oIdx}"
+                            class="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-industrial-500 dark:hover:border-industrial-500 text-sm transition-all flex items-center justify-between gap-3">
+                            <span>${opt}</span>
+                            <span id="q${qIdx}-icon${oIdx}" class="shrink-0"></span>
+                        </button>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <p class="font-bold text-slate-900 dark:text-white text-sm sm:text-base mb-4">${item.q}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${optionsHtml}</div>
+                    <div id="q${qIdx}-exp" class="hidden mt-4 p-3.5 rounded-xl text-xs leading-relaxed"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectAnswer(qIdx, oIdx) {
+            if (userAnswers[qIdx] !== undefined) return; // Empêcher double réponse
+            userAnswers[qIdx] = oIdx;
+
+            const item = quizData[qIdx];
+            const isCorrect = (oIdx === item.correct);
+
+            // Désactiver tous les boutons de la question
+            item.options.forEach((_, idx) => {
+                const btn = document.getElementById(`q${qIdx}-opt${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:border-industrial-500');
+
+                if (idx === item.correct) {
+                    btn.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'border-emerald-500', 'text-emerald-900', 'dark:text-emerald-200', 'font-semibold');
+                    document.getElementById(`q${qIdx}-icon${idx}`).innerHTML = '<i data-lucide="check-circle" class="w-5 h-5 text-emerald-500"></i>';
+                } else if (idx === oIdx && !isCorrect) {
+                    btn.classList.add('bg-rose-50', 'dark:bg-rose-950/60', 'border-rose-500', 'text-rose-900', 'dark:text-rose-200');
+                    document.getElementById(`q${qIdx}-icon${idx}`).innerHTML = '<i data-lucide="x-circle" class="w-5 h-5 text-rose-500"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // Afficher l'explication
+            const expEl = document.getElementById(`q${qIdx}-exp`);
+            expEl.classList.remove('hidden');
+            if (isCorrect) {
+                expEl.className = 'mt-4 p-3.5 rounded-xl text-xs leading-relaxed bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+                expEl.innerHTML = `<strong>Bonne réponse !</strong> ${item.explanation}`;
+            } else {
+                expEl.className = 'mt-4 p-3.5 rounded-xl text-xs leading-relaxed bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
+                expEl.innerHTML = `<strong>Incorrect.</strong> ${item.explanation}`;
+            }
+
+            lucide.createIcons();
+            updateQuizScore();
+        }
+
+        function updateQuizScore() {
+            let score = 0;
+            Object.keys(userAnswers).forEach(k => {
+                if (userAnswers[k] === quizData[k].correct) score++;
+            });
+
+            document.getElementById('quiz-score-badge').textContent = `Score : ${score} / ${quizData.length}`;
+
+            if (Object.keys(userAnswers).length === quizData.length) {
+                const summary = document.getElementById('quiz-summary');
+                summary.classList.remove('hidden');
+                markCompleted('sec5');
+
+                const title = document.getElementById('quiz-final-title');
+                const msg = document.getElementById('quiz-final-msg');
+                if (score >= 7) {
+                    title.textContent = `Excellent travail ! (${score}/8)`;
+                    msg.textContent = "Vous maîtrisez parfaitement les notions clés des moteurs à courant alternatif pour l'examen EFF.";
+                } else if (score >= 5) {
+                    title.textContent = `Bon résultat (${score}/8)`;
+                    msg.textContent = "Vos bases sont solides. Relisez les explications des questions manquées pour viser le sans-faute.";
+                } else {
+                    title.textContent = `À consolider (${score}/8)`;
+                    msg.textContent = "N'hésitez pas à revoir les fiches des chapitres 1 à 4 et à utiliser le simulateur de plaque à bornes avant de retenter le quiz.";
+                }
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            document.getElementById('quiz-score-badge').textContent = `Score : 0 / ${quizData.length}`;
+            document.getElementById('quiz-summary').classList.add('hidden');
+            renderQuiz();
+        }
+
+        renderQuiz();
+
+        // 6. SIMULATEUR PAS-À-PAS ÉTOILE-TRIANGLE (Y-Δ)
+        function setYDStep(step) {
+            // Mise à jour visuelle des boutons d'étapes
+            document.querySelectorAll('.yd-step-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-industrial-400', 'bg-slate-700');
+            });
+            const activeBtn = document.getElementById('yd-btn-' + step);
+            if (activeBtn) activeBtn.classList.add('ring-2', 'ring-industrial-400', 'bg-slate-700');
+
+            // Références SVG Puissance
+            const q1Blades = [document.getElementById('pwr-q1-1'), document.getElementById('pwr-q1-2'), document.getElementById('pwr-q1-3')];
+            const busQ1 = document.getElementById('pwr-bus-q1');
+            const km1Blades = [document.getElementById('pwr-km1-1'), document.getElementById('pwr-km1-2'), document.getElementById('pwr-km1-3')];
+            const km2Blades = [document.getElementById('pwr-km2-1'), document.getElementById('pwr-km2-2'), document.getElementById('pwr-km2-3')];
+            const km3Blades = [document.getElementById('pwr-km3-1'), document.getElementById('pwr-km3-2'), document.getElementById('pwr-km3-3')];
+            const uvwLines = document.getElementById('pwr-uvw-lines');
+            const km3F1 = document.getElementById('pwr-km3-f1');
+            const f1Elems = document.getElementById('pwr-f1-elements');
+            const zxyLines = document.getElementById('pwr-zxy-lines');
+            const starBridge = document.getElementById('pwr-star-bridge');
+            const starMid = document.getElementById('pwr-star-mid');
+            const motorCircle = document.getElementById('pwr-motor-circle');
+            const motorBadge = document.getElementById('pwr-motor-badge');
+
+            // Références SVG Commande
+            const q2Top = document.getElementById('cmd-q2-top');
+            const railTop = document.getElementById('cmd-rail-top');
+            const wSec1 = document.getElementById('cmd-w-sec1');
+            const atu = document.getElementById('cmd-atu');
+            const wSec2 = document.getElementById('cmd-w-sec2');
+            const f1Nc = document.getElementById('cmd-f1-nc');
+            const wSec3 = document.getElementById('cmd-w-sec3');
+            const s0 = document.getElementById('cmd-s0');
+            const busS0 = document.getElementById('cmd-bus-s0');
+            const busHoriz1 = document.getElementById('cmd-bus-horiz1');
+            const s1 = document.getElementById('cmd-s1');
+            const km1Hold = document.getElementById('cmd-km1-hold');
+            const busS1 = document.getElementById('cmd-bus-s1');
+            const busHoriz2 = document.getElementById('cmd-bus-horiz2');
+            const wKm1Down = document.getElementById('cmd-w-km1-down');
+
+            const b1_1 = document.getElementById('cmd-b1-1');
+            const km1_55_56 = document.getElementById('cmd-km1-55-56');
+            const b1_2 = document.getElementById('cmd-b1-2');
+            const km3Nc = document.getElementById('cmd-km3-nc');
+            const b1_3 = document.getElementById('cmd-b1-3');
+            const coilKm2 = document.getElementById('cmd-coil-km2');
+
+            const b2_1 = document.getElementById('cmd-b2-1');
+            const km1_67_68 = document.getElementById('cmd-km1-67-68');
+            const b2_2 = document.getElementById('cmd-b2-2');
+            const km2Nc = document.getElementById('cmd-km2-nc');
+            const b2_3 = document.getElementById('cmd-b2-3');
+            const coilKm3 = document.getElementById('cmd-coil-km3');
+            const coilKm1 = document.getElementById('cmd-coil-km1');
+
+            const h1Sw = document.getElementById('cmd-h1-sw');
+            const h1W = document.getElementById('cmd-h1-w');
+            const lampH1 = document.getElementById('cmd-lamp-h1');
+            const h2Sw = document.getElementById('cmd-h2-sw');
+            const h2W = document.getElementById('cmd-h2-w');
+            const lampH2 = document.getElementById('cmd-lamp-h2');
+            const h3Sw = document.getElementById('cmd-h3-sw');
+            const h3W = document.getElementById('cmd-h3-w');
+            const lampH3 = document.getElementById('cmd-lamp-h3');
+
+            const cursor = document.getElementById('chrono-cursor');
+            const statCoupling = document.getElementById('yd-stat-coupling');
+            const statCurrent = document.getElementById('yd-stat-current');
+            const statCoils = document.getElementById('yd-stat-coils');
+            const descEl = document.getElementById('yd-step-desc');
+
+            // Fonction utilitaire ouverture/fermeture contact SVG
+            function setSwitch(el, closed, xPos, yTop, yBot, color) {
+                el.setAttribute('x1', closed ? xPos : xPos - 12);
+                el.setAttribute('y1', yTop);
+                el.setAttribute('x2', xPos);
+                el.setAttribute('y2', yBot);
+                el.setAttribute('stroke', color);
+            }
+
+            // Reset défaut de tous les éléments à OFF
+            const offColor = '#475569';
+            const swOff = '#64748b';
+            const hotRed = '#ef4444';
+            const starGreen = '#10b981';
+            const deltaAmber = '#f59e0b';
+
+            // Reset Puissance
+            setSwitch(q1Blades[0], false, 80, 68, 105, swOff);
+            setSwitch(q1Blades[1], false, 140, 68, 105, swOff);
+            setSwitch(q1Blades[2], false, 200, 68, 105, swOff);
+            busQ1.setAttribute('stroke', offColor);
+
+            setSwitch(km1Blades[0], false, 80, 176, 210, swOff);
+            setSwitch(km1Blades[1], false, 140, 176, 210, swOff);
+            setSwitch(km1Blades[2], false, 200, 176, 210, swOff);
+
+            setSwitch(km3Blades[0], false, 265, 176, 210, swOff);
+            setSwitch(km3Blades[1], false, 315, 176, 210, swOff);
+            setSwitch(km3Blades[2], false, 365, 176, 210, swOff);
+
+            setSwitch(km2Blades[0], false, 405, 176, 210, swOff);
+            setSwitch(km2Blades[1], false, 440, 176, 210, swOff);
+            setSwitch(km2Blades[2], false, 475, 176, 210, swOff);
+
+            uvwLines.setAttribute('stroke', offColor);
+            km3F1.setAttribute('stroke', offColor);
+            f1Elems.setAttribute('stroke', offColor);
+            zxyLines.setAttribute('stroke', offColor);
+            starBridge.setAttribute('stroke', offColor);
+            starMid.setAttribute('stroke', offColor);
+            motorCircle.setAttribute('stroke', swOff);
+            motorBadge.textContent = 'ARRÊT';
+            motorBadge.setAttribute('fill', '#64748b');
+
+            // Reset Commande
+            q2Top.setAttribute('x1', '85'); q2Top.setAttribute('y1', '10'); q2Top.setAttribute('stroke', swOff);
+            [railTop, wSec1, atu, wSec2, f1Nc, wSec3, s0, busS0, busHoriz1, busS1, busHoriz2, wKm1Down,
+             b1_1, km1_55_56, b1_2, km3Nc, b1_3, b2_1, b2_2, km2Nc, b2_3, h1W, h2W, h3W].forEach(el => el.setAttribute('stroke', offColor));
+
+            setSwitch(f1Nc, true, 130, 95, 125, offColor);
+            setSwitch(s0, true, 130, 145, 175, offColor);
+            setSwitch(s1, false, 130, 205, 235, swOff);
+            setSwitch(km1Hold, false, 295, 205, 235, swOff);
+            setSwitch(km1_55_56, true, 70, 275, 305, offColor);
+            setSwitch(km3Nc, true, 70, 345, 375, offColor);
+            setSwitch(km1_67_68, false, 195, 276, 305, swOff);
+            setSwitch(km2Nc, true, 195, 345, 375, offColor);
+
+            coilKm2.setAttribute('fill', '#0f172a'); coilKm2.setAttribute('stroke', swOff);
+            coilKm3.setAttribute('fill', '#0f172a'); coilKm3.setAttribute('stroke', swOff);
+            coilKm1.setAttribute('fill', '#0f172a'); coilKm1.setAttribute('stroke', swOff);
+
+            setSwitch(h1Sw, false, 365, 205, 235, swOff);
+            setSwitch(h2Sw, false, 420, 205, 235, swOff);
+            setSwitch(h3Sw, false, 475, 205, 235, swOff);
+            lampH1.setAttribute('fill', '#0f172a');
+            lampH2.setAttribute('fill', '#0f172a');
+            lampH3.setAttribute('fill', '#0f172a');
+
+            // APPLICATION DE L'ÉTAPE CHOISIE
+            if (step === 1 || step === 4) {
+                // Q1 et Q2 fermés, circuit prêt au repos
+                setSwitch(q1Blades[0], true, 80, 68, 105, hotRed);
+                setSwitch(q1Blades[1], true, 140, 68, 105, '#eab308');
+                setSwitch(q1Blades[2], true, 200, 68, 105, '#3b82f6');
+                busQ1.setAttribute('stroke', '#38bdf8');
+
+                q2Top.setAttribute('x1', '85'); q2Top.setAttribute('y1', '17'); q2Top.setAttribute('stroke', hotRed);
+                [railTop, wSec1, atu, wSec2, f1Nc, wSec3, s0, busS0, busHoriz1].forEach(el => el.setAttribute('stroke', hotRed));
+                setSwitch(f1Nc, true, 130, 95, 125, hotRed);
+                setSwitch(s0, true, 130, 145, 175, hotRed);
+
+                cursor.setAttribute('x', step === 1 ? '20' : '470');
+                cursor.setAttribute('width', step === 1 ? '70' : '55');
+                statCoupling.textContent = 'PRÊT (Sous tension)';
+                statCoupling.className = 'text-sky-400';
+                statCurrent.textContent = '0 A (Arrêt)';
+                statCoils.textContent = 'Aucune';
+
+                descEl.innerHTML = step === 1
+                    ? '<strong>Étape 1 — Fermeture de Q1 et Q2 :</strong> Le circuit de puissance est alimenté jusqu\'en amont des contacteurs <strong>KM1</strong> et <strong>KM3</strong>. Le circuit de commande est sous tension jusqu\'à l\'entrée du bouton poussoir <strong>S1</strong> et du contact d\'auto-maintien <strong>KM1 (13-14)</strong>.'
+                    : '<strong>Étape 4 — Action sur S0 (Arrêt) :</strong> L\'ouverture du bouton poussoir <strong>S0</strong> coupe l\'alimentation des bobines <strong>KM1</strong> et <strong>KM3</strong>. Le moteur s\'arrête en roue libre et tous les contacts reviennent à leur position de repos.';
+            }
+            else if (step === 2) {
+                // PHASE 1 : DÉMARRAGE ÉTOILE (KM1 + KM2 actifs)
+                setSwitch(q1Blades[0], true, 80, 68, 105, hotRed);
+                setSwitch(q1Blades[1], true, 140, 68, 105, '#eab308');
+                setSwitch(q1Blades[2], true, 200, 68, 105, '#3b82f6');
+                busQ1.setAttribute('stroke', '#38bdf8');
+
+                // KM1 et KM2 fermés
+                setSwitch(km1Blades[0], true, 80, 176, 210, starGreen);
+                setSwitch(km1Blades[1], true, 140, 176, 210, starGreen);
+                setSwitch(km1Blades[2], true, 200, 176, 210, starGreen);
+
+                setSwitch(km2Blades[0], true, 405, 176, 210, starGreen);
+                setSwitch(km2Blades[1], true, 440, 176, 210, starGreen);
+                setSwitch(km2Blades[2], true, 475, 176, 210, starGreen);
+
+                uvwLines.setAttribute('stroke', starGreen);
+                zxyLines.setAttribute('stroke', starGreen);
+                starBridge.setAttribute('stroke', starGreen);
+                starMid.setAttribute('stroke', starGreen);
+                motorCircle.setAttribute('stroke', starGreen);
+                motorBadge.textContent = 'ÉTOILE (Y)';
+                motorBadge.setAttribute('fill', starGreen);
+
+                // Commande
+                q2Top.setAttribute('x1', '85'); q2Top.setAttribute('y1', '17'); q2Top.setAttribute('stroke', hotRed);
+                [railTop, wSec1, atu, wSec2, f1Nc, wSec3, s0, busS0, busHoriz1, busS1, busHoriz2, wKm1Down,
+                 b1_1, km1_55_56, b1_2, km3Nc, b1_3, b2_1, h1W].forEach(el => el.setAttribute('stroke', hotRed));
+                setSwitch(f1Nc, true, 130, 95, 125, hotRed);
+                setSwitch(s0, true, 130, 145, 175, hotRed);
+                setSwitch(s1, true, 130, 205, 235, hotRed);
+                setSwitch(km1Hold, true, 295, 205, 235, hotRed);
+                setSwitch(km1_55_56, true, 70, 275, 305, hotRed);
+                setSwitch(km3Nc, true, 70, 345, 375, hotRed);
+                // Verrouillage KM2 ouvert dans branche KM3
+                setSwitch(km2Nc, false, 195, 345, 375, starGreen);
+
+                coilKm2.setAttribute('fill', '#065f46'); coilKm2.setAttribute('stroke', starGreen);
+                coilKm1.setAttribute('fill', '#075985'); coilKm1.setAttribute('stroke', '#38bdf8');
+                setSwitch(h1Sw, true, 365, 205, 235, hotRed);
+                lampH1.setAttribute('fill', starGreen);
+
+                cursor.setAttribute('x', '170');
+                cursor.setAttribute('width', '160');
+                statCoupling.textContent = 'ÉTOILE (Y) — Tension réduite V = U/√3';
+                statCoupling.className = 'text-emerald-400';
+                statCurrent.textContent = 'Id / 3 (Courant réduit)';
+                statCoils.textContent = 'KM1 (Ligne) + KM2 (Étoile)';
+
+                descEl.innerHTML = '<strong>Étape 2 — Impulsion sur S1 (1er temps : Étoile Y) :</strong> Les bobines <strong>KM1</strong> (auto-maintenu par 13-14) et <strong>KM2</strong> (via le contact temporisé fermé KM1 55-56) sont excitées. <strong>KM2</strong> court-circuite les bornes <strong>Z-X-Y</strong> : chaque enroulement reçoit 230V (400V/√3). Le courant de démarrage est divisé par 3. Le voyant vert <strong>H1</strong> s\'allume.';
+            }
+            else if (step === 3) {
+                // PHASE 2 : PASSAGE TRIANGLE (KM1 + KM3 actifs, KM2 coupé)
+                setSwitch(q1Blades[0], true, 80, 68, 105, hotRed);
+                setSwitch(q1Blades[1], true, 140, 68, 105, '#eab308');
+                setSwitch(q1Blades[2], true, 200, 68, 105, '#3b82f6');
+                busQ1.setAttribute('stroke', '#38bdf8');
+
+                // KM1 et KM3 fermés
+                setSwitch(km1Blades[0], true, 80, 176, 210, deltaAmber);
+                setSwitch(km1Blades[1], true, 140, 176, 210, deltaAmber);
+                setSwitch(km1Blades[2], true, 200, 176, 210, deltaAmber);
+
+                setSwitch(km3Blades[0], true, 265, 176, 210, deltaAmber);
+                setSwitch(km3Blades[1], true, 315, 176, 210, deltaAmber);
+                setSwitch(km3Blades[2], true, 365, 176, 210, deltaAmber);
+
+                uvwLines.setAttribute('stroke', deltaAmber);
+                km3F1.setAttribute('stroke', deltaAmber);
+                f1Elems.setAttribute('stroke', deltaAmber);
+                zxyLines.setAttribute('stroke', deltaAmber);
+                motorCircle.setAttribute('stroke', deltaAmber);
+                motorBadge.textContent = 'TRIANGLE (Δ)';
+                motorBadge.setAttribute('fill', deltaAmber);
+
+                // Commande
+                q2Top.setAttribute('x1', '85'); q2Top.setAttribute('y1', '17'); q2Top.setAttribute('stroke', hotRed);
+                [railTop, wSec1, atu, wSec2, f1Nc, wSec3, s0, busS0, busHoriz1, busS1, busHoriz2, wKm1Down,
+                 b1_1, b2_1, km1_67_68, b2_2, km2Nc, b2_3, h1W, h3W].forEach(el => el.setAttribute('stroke', hotRed));
+                setSwitch(f1Nc, true, 130, 95, 125, hotRed);
+                setSwitch(s0, true, 130, 145, 175, hotRed);
+                setSwitch(km1Hold, true, 295, 205, 235, hotRed);
+
+                // Basculement des contacts temporisés de KM1 : 55-56 s'ouvre, 67-68 se ferme !
+                setSwitch(km1_55_56, false, 70, 275, 305, '#eab308');
+                setSwitch(km1_67_68, true, 195, 276, 305, hotRed);
+                setSwitch(km2Nc, true, 195, 345, 375, hotRed);
+                // Verrouillage KM3 ouvert dans branche KM2
+                setSwitch(km3Nc, false, 70, 345, 375, deltaAmber);
+
+                coilKm3.setAttribute('fill', '#78350f'); coilKm3.setAttribute('stroke', deltaAmber);
+                coilKm1.setAttribute('fill', '#075985'); coilKm1.setAttribute('stroke', '#38bdf8');
+                setSwitch(h1Sw, true, 365, 205, 235, hotRed);
+                setSwitch(h3Sw, true, 475, 205, 235, hotRed);
+                lampH1.setAttribute('fill', starGreen);
+                lampH3.setAttribute('fill', deltaAmber);
+
+                cursor.setAttribute('x', '330');
+                cursor.setAttribute('width', '140');
+                statCoupling.textContent = 'TRIANGLE (Δ) — Pleine tension 400V';
+                statCoupling.className = 'text-amber-400';
+                statCurrent.textContent = 'In (Régime nominal)';
+                statCoils.textContent = 'KM1 (Ligne) + KM3 (Triangle)';
+
+                descEl.innerHTML = '<strong>Étape 3 — Fin de temporisation T (2e temps : Triangle Δ) :</strong> Le bloc temporisé sur <strong>KM1</strong> bascule : le contact <strong>55-56 s\'ouvre</strong> (coupant <strong>KM2</strong> Étoile) et le contact <strong>67-68 se ferme</strong> (excitant <strong>KM3</strong> Triangle). Chaque enroulement reçoit désormais la pleine tension 400V. Les voyants <strong>H1</strong> et <strong>H3</strong> sont allumés.';
+            }
+            else if (step === 5) {
+                // DÉFAUT THERMIQUE F1 : 95-96 s'ouvre, 97-98 se ferme -> H2 rouge
+                setSwitch(q1Blades[0], true, 80, 68, 105, hotRed);
+                setSwitch(q1Blades[1], true, 140, 68, 105, '#eab308');
+                setSwitch(q1Blades[2], true, 200, 68, 105, '#3b82f6');
+                busQ1.setAttribute('stroke', '#38bdf8');
+                f1Elems.setAttribute('stroke', hotRed);
+                motorBadge.textContent = 'DÉFAUT F1';
+                motorBadge.setAttribute('fill', hotRed);
+
+                q2Top.setAttribute('x1', '85'); q2Top.setAttribute('y1', '17'); q2Top.setAttribute('stroke', hotRed);
+                [railTop, wSec1, atu, wSec2, h2W].forEach(el => el.setAttribute('stroke', hotRed));
+
+                // F1 95-96 OUVERT, F1 97-98 FERMÉ
+                setSwitch(f1Nc, false, 130, 95, 125, hotRed);
+                setSwitch(h2Sw, true, 420, 205, 235, hotRed);
+                lampH2.setAttribute('fill', hotRed);
+
+                cursor.setAttribute('x', '470');
+                cursor.setAttribute('width', '55');
+                statCoupling.textContent = 'ARRÊT D\'URGENCE THERMIQUE';
+                statCoupling.className = 'text-rose-400';
+                statCurrent.textContent = '0 A (Déclenché)';
+                statCoils.textContent = 'Aucune (F1 déclenché)';
+
+                descEl.innerHTML = '<strong>Étape 5 — Déclenchement du Relais Thermique F1 :</strong> En cas de surcharge moteur, les bilames de <strong>F1</strong> déforment le mécanisme : le contact <strong>95-96 s\'ouvre</strong> (coupant immédiatement toute la commande) et le contact <strong>97-98 se ferme</strong> pour allumer le voyant rouge de défaut <strong>H2</strong>.';
+            }
+        }
+    </script>
+</body>
+</html>
