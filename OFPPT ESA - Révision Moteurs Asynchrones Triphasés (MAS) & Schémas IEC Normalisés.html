@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OFPPT ESA - Révision Moteurs Asynchrones Triphasés (MAS) &amp; Schémas IEC Normalisés</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Variables de thème Clair / Sombre */
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #263348;
+      --bg-input: #0f172a;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-color: #334155;
+      --svg-bg: #0f172a;
+      --svg-wire: #cbd5e1;
+      --svg-sub: #64748b;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-color: #cbd5e1;
+      --svg-bg: #ffffff;
+      --svg-wire: #1e293b;
+      --svg-sub: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .app-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+    }
+
+    .app-input {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+    }
+
+    /* Barre de navigation horizontale fluide sans coupure de texte sur mobile */
+    .tabs-bar {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 0.35rem;
+    }
+    .tabs-bar::-webkit-scrollbar { height: 4px; }
+    .tabs-bar::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+
+    .tab-pill {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 0.6rem 0.95rem;
+      border-radius: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .tab-pill.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+
+    .section-panel { display: none; animation: fadeSlide 0.25s ease; }
+    .section-panel.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .svg-scroll-wrap {
+      background-color: var(--svg-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 0.85rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0.75rem;
+    }
+
+    .overline { text-decoration: overline; }
+
+    /* Animation impulsion fil sous tension */
+    @keyframes wireGlow {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.65; }
+    }
+    .live-wire {
+      animation: wireGlow 1.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- EN-TÊTE RESPONSIVE MOBILE-FIRST -->
+    <header class="app-card p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/60 text-white border-slate-700">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="px-3 py-2 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-extrabold text-xs tracking-wider uppercase text-center shrink-0">
+            OFPPT<br>• ESA
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-2xl font-extrabold leading-tight text-white">
+              Électromécanique des Systèmes Automatisés
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Révision Moteurs Asynchrones Triphasés (MAS) &amp; Schémas IEC Normalisés
+            </p>
+            <p class="text-[11px] font-semibold text-sky-400 mt-1">
+              Norme IEC 60617 • 8 Modules Interactifs
+            </p>
+          </div>
+        </div>
+
+        <!-- Progression + Thème -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:justify-end">
+          <div class="bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 min-w-[165px] flex-1 sm:flex-initial">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-300">Progression</span>
+              <span id="prog-text" class="text-emerald-400">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="prog-fill" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <button onclick="toggleTheme()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer">
+            <span id="theme-icon">☀️</span>
+            <span id="theme-label">Clair</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Onglets horizontaux fluides (sans troncature) -->
+      <nav class="tabs-bar mt-4 pt-3 border-t border-slate-700/80" id="nav-tabs">
+        <button class="tab-pill active" onclick="openTab('sec1', this)">1. Constitution &amp; Formules</button>
+        <button class="tab-pill" onclick="openTab('sec2', this)">2. Bilan des Puissances</button>
+        <button class="tab-pill" onclick="openTab('sec3', this)">3. Couplage (Plaque)</button>
+        <button class="tab-pill" onclick="openTab('sec4', this)">4. Procédés Démarrage</button>
+        <button class="tab-pill" onclick="openTab('sec5', this)">5. Simulateur Étoile-Triangle</button>
+        <button class="tab-pill" onclick="openTab('sec6', this)">6. Schémas IEC (26 Variantes)</button>
+        <button class="tab-pill" onclick="openTab('sec7', this)">7. Freinage &amp; Appareillage</button>
+        <button class="tab-pill" onclick="openTab('sec8', this)">8. Quiz EFF (8 QCM)</button>
+      </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1 : CONSTITUTION & FORMULES (CALCULATEUR DIRECT + INVERSE)     -->
+    <!-- ===================================================================== -->
+    <section id="sec1" class="section-panel active space-y-4">
+      <div class="app-card p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase bg-sky-500/15 text-sky-400 border border-sky-500/30">Module 1 • Fondamentaux MAS</span>
+          <button id="rev-sec1" onclick="toggleRevised('sec1')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 hover:border-emerald-400 cursor-pointer">✓ Marquer comme révisé</button>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold">Constitution &amp; Calculateurs Bidirectionnels</h2>
+        <p class="text-xs sm:text-sm opacity-75 mt-1">Outils de vérification directe (Plaque signalétique) et inverse pour les exercices d'Examen de Fin de Formation (EFF).</p>
+      </div>
+
+      <!-- Calculateur Direct -->
+      <div class="app-card p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-base sm:text-lg font-bold">Calculateur Direct (Plaque Signalétique → Grandeurs Nominales)</h3>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Direct</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Tension Réseau U (V)</label>
+            <select id="calc-u" class="app-input w-full p-2.5 text-sm font-bold" onchange="calcDirect()">
+              <option value="230">230 V Triphasé</option>
+              <option value="400" selected>400 V Triphasé</option>
+              <option value="690">690 V Triphasé</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Plaque Moteur</label>
+            <select id="calc-plaque" class="app-input w-full p-2.5 text-sm font-bold" onchange="calcDirect()">
+              <option value="127/230">127 V / 230 V</option>
+              <option value="230/400" selected>230 V / 400 V</option>
+              <option value="400/690">400 V / 690 V</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Fréquence f (Hz)</label>
+            <input type="number" id="calc-f" class="app-input w-full p-2.5 text-sm font-bold" value="50" oninput="calcDirect()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Nombre de pôles (2p)</label>
+            <select id="calc-p" class="app-input w-full p-2.5 text-sm font-bold" onchange="calcDirect()">
+              <option value="1">2 pôles (p = 1)</option>
+              <option value="2" selected>4 pôles (p = 2)</option>
+              <option value="3">6 pôles (p = 3)</option>
+              <option value="4">8 pôles (p = 4)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Vitesse nominale n (tr/min)</label>
+            <input type="number" id="calc-n" class="app-input w-full p-2.5 text-sm font-bold" value="1427" oninput="calcDirect()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Courant de ligne I (A)</label>
+            <input type="number" id="calc-i" class="app-input w-full p-2.5 text-sm font-bold" value="35" step="0.1" oninput="calcDirect()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Facteur de puissance cos(φ)</label>
+            <input type="number" id="calc-cos" class="app-input w-full p-2.5 text-sm font-bold" value="0.88" step="0.01" min="0.1" max="1" oninput="calcDirect()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Puissance utile P<sub>u</sub> (kW)</label>
+            <input type="number" id="calc-pu" class="app-input w-full p-2.5 text-sm font-bold" value="17" step="0.1" oninput="calcDirect()" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Synchronisme N<sub>s</sub></div>
+            <div id="res-ns" class="text-base sm:text-lg font-extrabold text-sky-400 mt-0.5">1500 tr/min</div>
+          </div>
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Glissement g</div>
+            <div id="res-g" class="text-base sm:text-lg font-extrabold text-sky-400 mt-0.5">4.87 %</div>
+          </div>
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Puissance P<sub>a</sub></div>
+            <div id="res-pa" class="text-base sm:text-lg font-extrabold text-sky-400 mt-0.5">21.34 kW</div>
+          </div>
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Rendement η</div>
+            <div id="res-eta" class="text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5">79.66 %</div>
+          </div>
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Couple Utile C<sub>u</sub></div>
+            <div id="res-cu" class="text-base sm:text-lg font-extrabold text-sky-400 mt-0.5">113.76 N·m</div>
+          </div>
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Couplage Stator</div>
+            <div id="res-couplage" class="text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5">ÉTOILE (Y)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculateur Inverse -->
+      <div class="app-card p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-base sm:text-lg font-bold">Calculateur Inverse (Sorties connues → Retrouver n, P<sub>u</sub>, I, 2p)</h3>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">Inverse</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Synchronisme N<sub>s</sub> (tr/min)</label>
+            <select id="inv-ns" class="app-input w-full p-2.5 text-sm font-bold" onchange="calcInverse()">
+              <option value="3000">3000 tr/min (2 pôles)</option>
+              <option value="1500" selected>1500 tr/min (4 pôles)</option>
+              <option value="1000">1000 tr/min (6 pôles)</option>
+              <option value="750">750 tr/min (8 pôles)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Glissement g (%)</label>
+            <input type="number" id="inv-g" class="app-input w-full p-2.5 text-sm font-bold" value="4.87" step="0.01" oninput="calcInverse()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Tension réseau U (V)</label>
+            <input type="number" id="inv-u" class="app-input w-full p-2.5 text-sm font-bold" value="400" oninput="calcInverse()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Puissance Absorbée P<sub>a</sub> (kW)</label>
+            <input type="number" id="inv-pa" class="app-input w-full p-2.5 text-sm font-bold" value="21.34" step="0.01" oninput="calcInverse()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Rendement η (%)</label>
+            <input type="number" id="inv-eta" class="app-input w-full p-2.5 text-sm font-bold" value="79.66" step="0.01" oninput="calcInverse()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Facteur de puissance cos(φ)</label>
+            <input type="number" id="inv-cos" class="app-input w-full p-2.5 text-sm font-bold" value="0.88" step="0.01" oninput="calcInverse()" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Pôles (à 50 Hz)</div>
+            <div id="inv-res-p" class="text-sm sm:text-base font-extrabold text-amber-400 mt-0.5">4 pôles (p=2)</div>
+          </div>
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Vitesse n</div>
+            <div id="inv-res-n" class="text-sm sm:text-base font-extrabold text-amber-400 mt-0.5">1427 tr/min</div>
+          </div>
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Puissance P<sub>u</sub></div>
+            <div id="inv-res-pu" class="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">17.00 kW</div>
+          </div>
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Couple C<sub>u</sub></div>
+            <div id="inv-res-cu" class="text-sm sm:text-base font-extrabold text-sky-400 mt-0.5">113.76 N·m</div>
+          </div>
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Courant I</div>
+            <div id="inv-res-i" class="text-sm sm:text-base font-extrabold text-amber-400 mt-0.5">35.00 A</div>
+          </div>
+          <div class="app-input p-3 text-center">
+            <div class="text-[11px] opacity-75">Pulsation Ω</div>
+            <div id="inv-res-omega" class="text-sm sm:text-base font-extrabold text-sky-400 mt-0.5">149.44 rad/s</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulaire -->
+      <div class="app-card p-4 sm:p-6">
+        <h3 class="text-base sm:text-lg font-bold mb-2">Formules Clés à Retenir (Examen EFF)</h3>
+        <div class="app-input p-4 border-l-4 border-sky-500 font-mono text-xs sm:text-sm space-y-1.5 leading-relaxed">
+          <div>• Vitesse de synchronisme : <strong>N<sub>s</sub> = (60 × f) / p</strong> (tr/min)</div>
+          <div>• Glissement : <strong>g = (N<sub>s</sub> − n) / N<sub>s</sub></strong> &nbsp;⇒&nbsp; <strong>n = N<sub>s</sub> × (1 − g)</strong></div>
+          <div>• Puissance absorbée triphasée : <strong>P<sub>a</sub> = √3 × U × I × cos(φ)</strong> (W)</div>
+          <div>• Couple utile : <strong>C<sub>u</sub> = P<sub>u</sub> / Ω = (P<sub>u</sub> × 60) / (2 × π × n)</strong> (N·m)</div>
+          <div>• Rendement global : <strong>η = P<sub>u</sub> / P<sub>a</sub></strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2 : BILAN DES PUISSANCES                                       -->
+    <!-- ===================================================================== -->
+    <section id="sec2" class="section-panel space-y-4">
+      <div class="app-card p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase bg-sky-500/15 text-sky-400 border border-sky-500/30">Module 2 • Énergétique</span>
+          <button id="rev-sec2" onclick="toggleRevised('sec2')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 hover:border-emerald-400 cursor-pointer">✓ Marquer comme révisé</button>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold mb-3">Bilan des Puissances &amp; Essai à Vide</h2>
+        <div class="app-input p-4 border-l-4 border-sky-500 font-mono text-xs sm:text-sm overflow-x-auto whitespace-nowrap mb-3">
+          P<sub>a</sub> = √3·U·I·cos(φ) ──► P<sub>tr</sub> = P<sub>a</sub> − P<sub>js</sub> − P<sub>fs</sub> ──► P<sub>méca</sub> = (1 − g)·P<sub>tr</sub> ──► P<sub>u</sub> = P<sub>méca</sub> − P<sub>méc</sub>
+        </div>
+        <div class="app-input p-4 border-l-4 border-amber-500 font-mono text-xs sm:text-sm space-y-2">
+          <div>• <strong>Pertes Joule Statoriques (quel que soit le couplage) :</strong> P<sub>js</sub> = (3/2) × R × I² (avec R mesurée entre 2 bornes de phase).</div>
+          <div>• <strong>Pertes Joule Rotoriques :</strong> P<sub>jr</sub> = g × P<sub>tr</sub> = [g / (1 − g)] × P<sub>méca</sub></div>
+          <div>• <strong>Essai à vide (g ≈ 0, P<sub>u0</sub> = 0) :</strong> P<sub>fs</sub> + P<sub>méc</sub> = P<sub>a0</sub> − (3/2) × R × I<sub>0</sub>²</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3 : COUPLAGE PLAQUE À BORNES                                   -->
+    <!-- ===================================================================== -->
+    <section id="sec3" class="section-panel space-y-4">
+      <div class="app-card p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase bg-sky-500/15 text-sky-400 border border-sky-500/30">Module 3 • Câblage Stator</span>
+          <button id="rev-sec3" onclick="toggleRevised('sec3')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 hover:border-emerald-400 cursor-pointer">✓ Marquer comme révisé</button>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold">Simulateur Plaque à Bornes (6 Bornes)</h2>
+        <p class="text-xs sm:text-sm opacity-75 mt-1">Règle : La plus petite tension de la plaque correspond toujours à la tension nominale d'un enroulement.</p>
+        <div class="flex flex-wrap gap-2.5 my-4">
+          <button onclick="drawPlaque('Y')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold cursor-pointer">Couplage Étoile (Y) — Barrette Horizontale</button>
+          <button onclick="drawPlaque('D')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold cursor-pointer">Couplage Triangle (Δ) — 3 Barrettes Verticales</button>
+        </div>
+        <div class="svg-scroll-wrap flex justify-center" id="plaque-svg-box"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4 : PROCÉDÉS DE DÉMARRAGE                                      -->
+    <!-- ===================================================================== -->
+    <section id="sec4" class="section-panel space-y-4">
+      <div class="app-card p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase bg-sky-500/15 text-sky-400 border border-sky-500/30">Module 4 • Technologie</span>
+          <button id="rev-sec4" onclick="toggleRevised('sec4')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 hover:border-emerald-400 cursor-pointer">✓ Marquer comme révisé</button>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold mb-3">Comparatif des Procédés de Démarrage MAS</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900/80 text-sky-400">
+                <th class="p-3 border border-slate-700">Procédé</th>
+                <th class="p-3 border border-slate-700">Courant I<sub>d</sub> / I<sub>n</sub></th>
+                <th class="p-3 border border-slate-700">Couple C<sub>d</sub> / C<sub>n</sub></th>
+                <th class="p-3 border border-slate-700">Avantages / Domaine d'emploi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-3 border border-slate-700 font-bold">Direct (1 temps)</td>
+                <td class="p-3 border border-slate-700">4 à 8 I<sub>n</sub></td>
+                <td class="p-3 border border-slate-700">1,5 à 2 C<sub>n</sub></td>
+                <td class="p-3 border border-slate-700">Simple, couple élevé ; réservé aux moteurs &lt; 5,5 kW.</td>
+              </tr>
+              <tr>
+                <td class="p-3 border border-slate-700 font-bold">Étoile - Triangle (Y-Δ)</td>
+                <td class="p-3 border border-slate-700">1,3 à 2,6 I<sub>n</sub> (÷ 3)</td>
+                <td class="p-3 border border-slate-700">0,2 à 0,5 C<sub>n</sub> (÷ 3)</td>
+                <td class="p-3 border border-slate-700">Économique ; moteur couplable en Triangle en régime normal.</td>
+              </tr>
+              <tr>
+                <td class="p-3 border border-slate-700 font-bold">Résistances Statoriques</td>
+                <td class="p-3 border border-slate-700">4,5 I<sub>n</sub></td>
+                <td class="p-3 border border-slate-700">0,5 à 0,8 C<sub>n</sub></td>
+                <td class="p-3 border border-slate-700">Démarrage progressif sans coupure d'alimentation.</td>
+              </tr>
+              <tr>
+                <td class="p-3 border border-slate-700 font-bold">Résistances Rotoriques</td>
+                <td class="p-3 border border-slate-700">&lt; 2,5 I<sub>n</sub></td>
+                <td class="p-3 border border-slate-700">Jusqu'à C<sub>max</sub></td>
+                <td class="p-3 border border-slate-700">Moteur à rotor bobiné (à bagues) : fort couple au démarrage.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 5 : SIMULATEUR ÉTOILE-TRIANGLE                                 -->
+    <!-- ===================================================================== -->
+    <section id="sec5" class="section-panel space-y-4">
+      <div class="app-card p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase bg-sky-500/15 text-sky-400 border border-sky-500/30">Module 5 • Séquence Y-Δ</span>
+          <button id="rev-sec5" onclick="toggleRevised('sec5')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 hover:border-emerald-400 cursor-pointer">✓ Marquer comme révisé</button>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold">Simulateur Interactif Démarrage Étoile-Triangle (Y - Δ)</h2>
+        <div class="flex flex-wrap gap-2.5 my-4">
+          <button onclick="simYD('STOP')" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold cursor-pointer">0. Arrêt (S0)</button>
+          <button onclick="simYD('Y')" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold cursor-pointer">1. Temps Étoile (KM1 + KM2)</button>
+          <button onclick="simYD('D')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold cursor-pointer">2. Temps Triangle (KM1 + KM3)</button>
+        </div>
+        <div id="yd-status" class="app-input p-3.5 border-l-4 border-sky-500 font-bold text-xs sm:text-sm mb-3">État : Moteur à l'arrêt.</div>
+        <div class="svg-scroll-wrap flex justify-center" id="yd-svg-box"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 6 : SCHÉMAS IEC (26 VARIANTES) + INTERACTION + CHRONOGRAMME    -->
+    <!-- ===================================================================== -->
+    <section id="sec6" class="section-panel space-y-4">
+      <div class="app-card p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase bg-sky-500/15 text-sky-400 border border-sky-500/30">Module 6 • Norme IEC 60617</span>
+          <button id="rev-sec6" onclick="toggleRevised('sec6')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 hover:border-emerald-400 cursor-pointer">✓ Marquer comme révisé</button>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold">Schémas IEC Normalisés &amp; Chronogrammes (26 Variantes)</h2>
+        <p class="text-xs sm:text-sm opacity-75 mt-1">
+          Cliquez sur les boutons d'état pour animer en temps réel les fils sous tension, les contacts, les bobines, les voyants et le chronogramme.
+        </p>
+
+        <!-- Légende IEC Bobines -->
+        <div class="app-input p-3 mt-3 flex flex-wrap items-center gap-4 text-xs">
+          <span class="font-extrabold text-sky-400">Légende Bobines (A1-A2) :</span>
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <svg width="34" height="18" viewBox="0 0 34 18"><rect x="2" y="2" width="30" height="14" fill="none" stroke="#10b981" stroke-width="1.8"/></svg>
+            Contacteur KM (Rectangle vide)
+          </span>
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <svg width="34" height="18" viewBox="0 0 34 18"><rect x="2" y="2" width="30" height="14" fill="none" stroke="#f59e0b" stroke-width="1.8"/><line x1="10" y1="2" x2="10" y2="16" stroke="#f59e0b" stroke-width="1.5"/><line x1="2" y1="2" x2="10" y2="16" stroke="#f59e0b" stroke-width="1.5"/><line x1="10" y1="2" x2="2" y2="16" stroke="#f59e0b" stroke-width="1.5"/></svg>
+            Relais Tempo Travail KA (Croix X)
+          </span>
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <svg width="34" height="18" viewBox="0 0 34 18"><rect x="2" y="2" width="30" height="14" fill="none" stroke="#8b5cf6" stroke-width="1.8"/><rect x="2" y="2" width="8" height="14" fill="#8b5cf6"/></svg>
+            Relais Tempo Repos KA (Carré plein)
+          </span>
+        </div>
+
+        <!-- Sélecteur de Variante -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-4">
+          <div class="flex gap-2">
+            <button onclick="changeVar(-1)" class="px-3.5 py-2.5 rounded-xl app-input hover:border-sky-400 text-xs font-bold cursor-pointer flex-1 sm:flex-initial">◀ Précédente</button>
+            <button onclick="changeVar(1)" class="px-3.5 py-2.5 rounded-xl app-input hover:border-sky-400 text-xs font-bold cursor-pointer flex-1 sm:flex-initial">Suivante ▶</button>
+          </div>
+          <select id="var-select" class="app-input p-2.5 text-xs sm:text-sm font-bold flex-1" onchange="selectVariant(parseInt(this.value))"></select>
+        </div>
+
+        <!-- Panneau de Commande Interactif (Boutons d'État) -->
+        <div class="app-input p-3.5 mt-4 border border-sky-500/30">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400 mb-2.5">Pupitre de Simulation Interactive :</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2" id="sim-buttons">
+            <button id="sim-btn-S1" onclick="setSimState('S1')" class="px-3 py-2.5 rounded-xl border border-slate-600 bg-slate-900/60 hover:border-sky-400 text-xs font-bold text-left sm:text-center flex items-center justify-center gap-2 cursor-pointer transition">
+              <span class="text-sky-400">▶</span> Marche Sens 1 (S1)
+            </button>
+            <button id="sim-btn-S2" onclick="setSimState('S2')" class="px-3 py-2.5 rounded-xl border border-slate-600 bg-slate-900/60 hover:border-sky-400 text-xs font-bold text-left sm:text-center flex items-center justify-center gap-2 cursor-pointer transition">
+              <span class="text-sky-400">◀</span> Marche Sens 2 (S2)
+            </button>
+            <button id="sim-btn-TEMPO" onclick="setSimState('TEMPO')" class="px-3 py-2.5 rounded-xl border border-slate-600 bg-slate-900/60 hover:border-amber-400 text-xs font-bold text-left sm:text-center flex items-center justify-center gap-2 cursor-pointer transition">
+              <span class="text-amber-400">⏱</span> Fin Tempo (KA1/KA2)
+            </button>
+            <button id="sim-btn-FAULT" onclick="setSimState('FAULT')" class="px-3 py-2.5 rounded-xl border border-slate-600 bg-slate-900/60 hover:border-rose-400 text-xs font-bold text-left sm:text-center flex items-center justify-center gap-2 cursor-pointer transition">
+              <span class="text-rose-400">⚠</span> Défaut Thermique (F1)
+            </button>
+            <button id="sim-btn-STOP" onclick="setSimState('STOP')" class="px-3 py-2.5 rounded-xl border border-emerald-500/60 bg-emerald-950/40 text-emerald-300 text-xs font-bold text-left sm:text-center flex items-center justify-center gap-2 cursor-pointer transition">
+              <span>⏹</span> Arrêt / Repos (S0)
+            </button>
+          </div>
+          <div id="sim-live-banner" class="mt-2.5 text-xs font-semibold text-slate-300 bg-slate-950/60 px-3 py-2 rounded-lg border border-slate-800">
+            État actuel : Repos (S0) — Moteur à l'arrêt, voyant H3 allumé.
+          </div>
+        </div>
+
+        <!-- Filtres d'affichage -->
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button id="flt-ALL" onclick="setSchFilter('ALL')" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold cursor-pointer">Vue Complète</button>
+          <button id="flt-PUISS" onclick="setSchFilter('PUISS')" class="px-3 py-1.5 rounded-lg app-input text-xs font-bold cursor-pointer">1. Puissance</button>
+          <button id="flt-CMD" onclick="setSchFilter('CMD')" class="px-3 py-1.5 rounded-lg app-input text-xs font-bold cursor-pointer">2. Commande</button>
+          <button id="flt-SIG" onclick="setSchFilter('SIG')" class="px-3 py-1.5 rounded-lg app-input text-xs font-bold cursor-pointer">3. Signalisation</button>
+          <button id="flt-CHR" onclick="setSchFilter('CHR')" class="px-3 py-1.5 rounded-lg app-input text-xs font-bold cursor-pointer">4. Chronogramme</button>
+        </div>
+
+        <!-- Zone de rendu de la variante -->
+        <div id="var-details" class="mt-4 space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 7 : FREINAGE & APPAREILLAGE                                    -->
+    <!-- ===================================================================== -->
+    <section id="sec7" class="section-panel space-y-4">
+      <div class="app-card p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase bg-sky-500/15 text-sky-400 border border-sky-500/30">Module 7 • Sécurité</span>
+          <button id="rev-sec7" onclick="toggleRevised('sec7')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 hover:border-emerald-400 cursor-pointer">✓ Marquer comme révisé</button>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold mb-3">Freinage Électrique &amp; Appareillage IEC</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="app-input p-4 border-t-4 border-rose-500">
+            <h3 class="font-bold text-rose-400 mb-1">1. Freinage par Contre-Courant</h3>
+            <p class="opacity-80">Inversion de 2 phases d'alimentation statorique. Nécessite un <strong>capteur centrifuge (B1)</strong> pour couper le freinage dès que n = 0 tr/min et éviter l'inversion de marche.</p>
+          </div>
+          <div class="app-input p-4 border-t-4 border-amber-500">
+            <h3 class="font-bold text-amber-400 mb-1">2. Injection de Courant Continu</h3>
+            <p class="opacity-80">Coupure du réseau triphasé AC puis injection d'une tension continue (24V DC redressée) dans 2 enroulements du stator via un <strong>relais temporisé Repos (KA)</strong>.</p>
+          </div>
+          <div class="app-input p-4 border-t-4 border-emerald-500">
+            <h3 class="font-bold text-emerald-400 mb-1">3. Électrofrein à Manque de Courant</h3>
+            <p class="opacity-80">Frein mécanique à disque bloqué par des ressorts au repos et débloqué par un électroaimant lors de la mise sous tension du moteur (sécurité levage).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 8 : QUIZ EFF (8 QCM)                                           -->
+    <!-- ===================================================================== -->
+    <section id="sec8" class="section-panel space-y-4">
+      <div class="app-card p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase bg-sky-500/15 text-sky-400 border border-sky-500/30">Module 8 • Auto-Évaluation</span>
+          <button id="rev-sec8" onclick="toggleRevised('sec8')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 hover:border-emerald-400 cursor-pointer">✓ Marquer comme révisé</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg sm:text-xl font-extrabold">Quiz Préparation Examen EFF (8 Questions)</h2>
+          <button onclick="renderQuiz()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">↻ Réinitialiser le Quiz</button>
+        </div>
+        <div id="quiz-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+  /* ================= GESTION THÈME & PROGRESSION ================= */
+  let revisedSet = new Set(JSON.parse(localStorage.getItem('ofppt_esa_rev') || '[]'));
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('theme-icon').textContent = isDark ? '🌙' : '☀️';
+    document.getElementById('theme-label').textContent = isDark ? 'Sombre' : 'Clair';
+    renderVariant(currentVarId);
+  }
+
+  function updateProgressUI() {
+    const pct = Math.round((revisedSet.size / 8) * 100);
+    document.getElementById('prog-text').textContent = pct + '%';
+    document.getElementById('prog-fill').style.width = pct + '%';
+    for (let i = 1; i <= 8; i++) {
+      const btn = document.getElementById('rev-sec' + i);
+      if (btn) {
+        const done = revisedSet.has('sec' + i);
+        btn.className = done
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white border border-emerald-400 cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 hover:border-emerald-400 cursor-pointer';
+        btn.textContent = done ? '✓ Module Révisé' : '✓ Marquer comme révisé';
+      }
+    }
+  }
+
+  function toggleRevised(secId) {
+    if (revisedSet.has(secId)) revisedSet.delete(secId);
+    else revisedSet.add(secId);
+    localStorage.setItem('ofppt_esa_rev', JSON.stringify([...revisedSet]));
+    updateProgressUI();
+  }
+
+  function openTab(secId, btnEl) {
+    document.querySelectorAll('.section-panel').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+    document.getElementById(secId).classList.add('active');
+    btnEl.classList.add('active');
+    btnEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+
+  /* ================= CALCULATEURS MODULE 1 ================= */
+  function calcDirect() {
+    const U = parseFloat(document.getElementById('calc-u').value) || 400;
+    const plaque = document.getElementById('calc-plaque').value;
+    const f = parseFloat(document.getElementById('calc-f').value) || 50;
+    const p = parseInt(document.getElementById('calc-p').value) || 2;
+    const n = parseFloat(document.getElementById('calc-n').value) || 1427;
+    const I = parseFloat(document.getElementById('calc-i').value) || 35;
+    let cos = parseFloat(document.getElementById('calc-cos').value) || 0.88;
+    if (cos > 1) cos = 1;
+    const Pu_kW = parseFloat(document.getElementById('calc-pu').value) || 17;
+
+    const Ns = (60 * f) / p;
+    const g = ((Ns - n) / Ns) * 100;
+    const Pa_W = Math.sqrt(3) * U * I * cos;
+    const Pa_kW = Pa_W / 1000;
+    const eta = Pa_W > 0 ? ((Pu_kW * 1000) / Pa_W) * 100 : 0;
+    const omega = (2 * Math.PI * n) / 60;
+    const Cu = omega > 0 ? (Pu_kW * 1000) / omega : 0;
+
+    const [vSmall, vLarge] = plaque.split('/').map(Number);
+    let couplage = U === vSmall ? 'TRIANGLE (Δ)' : (U === vLarge ? 'ÉTOILE (Y)' : 'INCOMPATIBLE');
+
+    document.getElementById('res-ns').textContent = Ns.toFixed(0) + ' tr/min';
+    document.getElementById('res-g').textContent = g.toFixed(2) + ' %';
+    document.getElementById('res-pa').textContent = Pa_kW.toFixed(2) + ' kW';
+    document.getElementById('res-eta').textContent = eta.toFixed(2) + ' %';
+    document.getElementById('res-cu').textContent = Cu.toFixed(2) + ' N·m';
+    document.getElementById('res-couplage').textContent = couplage;
+  }
+
+  function calcInverse() {
+    const Ns = parseFloat(document.getElementById('inv-ns').value) || 1500;
+    const g_pct = parseFloat(document.getElementById('inv-g').value) || 4.87;
+    const U = parseFloat(document.getElementById('inv-u').value) || 400;
+    const Pa_kW = parseFloat(document.getElementById('inv-pa').value) || 21.34;
+    const eta_pct = parseFloat(document.getElementById('inv-eta').value) || 79.66;
+    const cos = parseFloat(document.getElementById('inv-cos').value) || 0.88;
+
+    const p = Math.round((60 * 50) / Ns);
+    const n = Ns * (1 - g_pct / 100);
+    const Pu_kW = Pa_kW * (eta_pct / 100);
+    const omega = (2 * Math.PI * n) / 60;
+    const Cu = omega > 0 ? (Pu_kW * 1000) / omega : 0;
+    const I = (U > 0 && cos > 0) ? (Pa_kW * 1000) / (Math.sqrt(3) * U * cos) : 0;
+
+    document.getElementById('inv-res-p').textContent = (2 * p) + ' pôles (p=' + p + ')';
+    document.getElementById('inv-res-n').textContent = n.toFixed(0) + ' tr/min';
+    document.getElementById('inv-res-pu').textContent = Pu_kW.toFixed(2) + ' kW';
+    document.getElementById('inv-res-cu').textContent = Cu.toFixed(2) + ' N·m';
+    document.getElementById('inv-res-i').textContent = I.toFixed(2) + ' A';
+    document.getElementById('inv-res-omega').textContent = omega.toFixed(2) + ' rad/s';
+  }
+
+  /* ================= PLAQUE À BORNES & SIMULATEUR Y-D ================= */
+  function drawPlaque(type) {
+    const bars = type === 'Y'
+      ? `<rect x="85" y="168" width="230" height="14" rx="6" fill="#10b981"/><text x="200" y="216" fill="#10b981" font-size="13" font-weight="bold" text-anchor="middle">Couplage ÉTOILE (Y) : W2-U2-V2 reliés</text>`
+      : `<rect x="93" y="75" width="14" height="105" rx="6" fill="#3b82f6"/><rect x="193" y="75" width="14" height="105" rx="6" fill="#3b82f6"/><rect x="293" y="75" width="14" height="105" rx="6" fill="#3b82f6"/><text x="200" y="216" fill="#60a5fa" font-size="13" font-weight="bold" text-anchor="middle">Couplage TRIANGLE (Δ) : U1-W2, V1-U2, W1-V2</text>`;
+    document.getElementById('plaque-svg-box').innerHTML = `
+      <svg width="400" height="230" viewBox="0 0 400 230" class="max-w-full h-auto">
+        <rect x="40" y="30" width="320" height="165" rx="14" fill="none" stroke="#64748b" stroke-width="2"/>
+        <text x="100" y="22" fill="#f59e0b" font-weight="bold" text-anchor="middle">L1</text>
+        <text x="200" y="22" fill="#f59e0b" font-weight="bold" text-anchor="middle">L2</text>
+        <text x="300" y="22" fill="#f59e0b" font-weight="bold" text-anchor="middle">L3</text>
+        <line x1="100" y1="26" x2="100" y2="75" stroke="#f59e0b" stroke-width="2.5"/>
+        <line x1="200" y1="26" x2="200" y2="75" stroke="#f59e0b" stroke-width="2.5"/>
+        <line x1="300" y1="26" x2="300" y2="75" stroke="#f59e0b" stroke-width="2.5"/>
+        ${bars}
+        <circle cx="100" cy="75" r="9" fill="#e2e8f0"/><text x="80" y="79" fill="#94a3b8" font-size="12">U1</text>
+        <circle cx="200" cy="75" r="9" fill="#e2e8f0"/><text x="180" y="79" fill="#94a3b8" font-size="12">V1</text>
+        <circle cx="300" cy="75" r="9" fill="#e2e8f0"/><text x="280" y="79" fill="#94a3b8" font-size="12">W1</text>
+        <circle cx="100" cy="175" r="9" fill="#e2e8f0"/><text x="76" y="179" fill="#94a3b8" font-size="12">W2</text>
+        <circle cx="200" cy="175" r="9" fill="#e2e8f0"/><text x="176" y="179" fill="#94a3b8" font-size="12">U2</text>
+        <circle cx="300" cy="175" r="9" fill="#e2e8f0"/><text x="276" y="179" fill="#94a3b8" font-size="12">V2</text>
+      </svg>`;
+  }
+
+  function simYD(state) {
+    const st = document.getElementById('yd-status');
+    let c1 = '#64748b', c2 = '#64748b', c3 = '#64748b';
+    if (state === 'STOP') st.innerHTML = 'État : Moteur à l’arrêt (KM1, KM2, KM3 ouverts).';
+    if (state === 'Y') { c1 = '#10b981'; c2 = '#f59e0b'; st.innerHTML = 'Temps 1 (Étoile) : KM1 + KM2 fermés (Tension enroulement = U/√3, Id ÷ 3).'; }
+    if (state === 'D') { c1 = '#10b981'; c3 = '#3b82f6'; st.innerHTML = 'Temps 2 (Triangle) : KM2 s’ouvre, KM1 + KM3 fermés (Régime nominal).'; }
+    document.getElementById('yd-svg-box').innerHTML = `
+      <svg width="460" height="170" viewBox="0 0 460 170" class="max-w-full h-auto">
+        <rect x="30" y="25" width="120" height="50" rx="10" fill="${c1}" opacity="0.25" stroke="${c1}" stroke-width="2.2"/>
+        <text x="90" y="55" fill="${c1}" font-size="12" font-weight="bold" text-anchor="middle">KM1 (Ligne)</text>
+        <rect x="170" y="25" width="120" height="50" rx="10" fill="${c2}" opacity="0.25" stroke="${c2}" stroke-width="2.2"/>
+        <text x="230" y="55" fill="${c2}" font-size="12" font-weight="bold" text-anchor="middle">KM2 (Étoile Y)</text>
+        <rect x="310" y="25" width="120" height="50" rx="10" fill="${c3}" opacity="0.25" stroke="${c3}" stroke-width="2.2"/>
+        <text x="370" y="55" fill="${c3}" font-size="12" font-weight="bold" text-anchor="middle">KM3 (Triangle Δ)</text>
+        <circle cx="230" cy="128" r="28" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="230" y="133" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">M 3~</text>
+      </svg>`;
+  }
+
+  /* ================= SYMBOLES IEC 60617 DYNAMIQUES ================= */
+  function symNO(x, y, label, numTop, numBot, baseColor, isClosed = false, isPB = false, tempo = '') {
+    const color = isClosed ? '#10b981' : baseColor;
+    let extra = '';
+    if (isPB) {
+      extra = `<line x1="${x-14}" y1="${y+15}" x2="${x-4}" y2="${y+15}" stroke="${color}" stroke-width="1.6" stroke-dasharray="3,2"/>
+               <polyline points="${x-14},${y+10} ${x-18},${y+10} ${x-18},${y+20} ${x-14},${y+20}" fill="none" stroke="${color}" stroke-width="1.6"/>`;
+    }
+    if (tempo === 'T') {
+      extra += `<line x1="${x-4}" y1="${y+15}" x2="${x-13}" y2="${y+15}" stroke="${color}" stroke-width="1.6"/>
+                <path d="M ${x-13} ${y+9} A 6 6 0 0 0 ${x-13} ${y+21}" fill="none" stroke="${color}" stroke-width="1.6"/>`;
+    } else if (tempo === 'R') {
+      extra += `<line x1="${x-4}" y1="${y+15}" x2="${x-13}" y2="${y+15}" stroke="${color}" stroke-width="1.6"/>
+                <path d="M ${x-16} ${y+9} A 6 6 0 0 1 ${x-16} ${y+21}" fill="none" stroke="${color}" stroke-width="1.6"/>`;
+    }
+    // Lame mobile : fermée (verticale) si isClosed === true, sinon ouverte en biais
+    const blade = isClosed
+      ? `<line x1="${x}" y1="${y+8}" x2="${x}" y2="${y+24}" stroke="#10b981" stroke-width="2.6" class="live-wire"/>`
+      : `<line x1="${x}" y1="${y+24}" x2="${x-10}" y2="${y+9}" stroke="${color}" stroke-width="2"/>`;
+    return `
+      <line x1="${x}" y1="${y}" x2="${x}" y2="${y+8}" stroke="${color}" stroke-width="1.8"/>
+      <circle cx="${x}" cy="${y+8}" r="2" fill="${color}"/>
+      ${blade}
+      <line x1="${x}" y1="${y+24}" x2="${x}" y2="${y+32}" stroke="${color}" stroke-width="1.8"/>
+      ${extra}
+      <text x="${x+4}" y="${y+9}" fill="#94a3b8" font-size="9">${numTop}</text>
+      <text x="${x+4}" y="${y+29}" fill="#94a3b8" font-size="9">${numBot}</text>
+      <text x="${x+13}" y="${y+20}" fill="${color}" font-size="11" font-weight="bold">${label}</text>`;
+  }
+
+  function symNF(x, y, label, numTop, numBot, baseColor, isOpen = false, isPB = false, isThermal = false, tempo = '') {
+    const color = isOpen ? '#f43f5e' : baseColor;
+    let extra = '';
+    if (isPB) {
+      extra = `<line x1="${x-14}" y1="${y+16}" x2="${x-3}" y2="${y+16}" stroke="${color}" stroke-width="1.6" stroke-dasharray="3,2"/>
+               <polyline points="${x-14},${y+11} ${x-18},${y+11} ${x-18},${y+21} ${x-14},${y+21}" fill="none" stroke="${color}" stroke-width="1.6"/>`;
+    }
+    if (isThermal) {
+      extra = `<polyline points="${x+4},${y+16} ${x+10},${y+16} ${x+10},${y+12} ${x+14},${y+12} ${x+14},${y+20} ${x+10},${y+20} ${x+10},${y+16}" fill="none" stroke="#f43f5e" stroke-width="1.5"/>`;
+    }
+    if (tempo === 'T') {
+      extra += `<line x1="${x-2}" y1="${y+16}" x2="${x-11}" y2="${y+16}" stroke="${color}" stroke-width="1.6"/>
+                <path d="M ${x-11} ${y+10} A 6 6 0 0 0 ${x-11} ${y+22}" fill="none" stroke="${color}" stroke-width="1.6"/>`;
+    } else if (tempo === 'R') {
+      extra += `<line x1="${x-2}" y1="${y+16}" x2="${x-11}" y2="${y+16}" stroke="${color}" stroke-width="1.6"/>
+                <path d="M ${x-14} ${y+10} A 6 6 0 0 1 ${x-14} ${y+22}" fill="none" stroke="${color}" stroke-width="1.6"/>`;
+    }
+    const blade = isOpen
+      ? `<line x1="${x}" y1="${y+24}" x2="${x-10}" y2="${y+10}" stroke="#f43f5e" stroke-width="2.2"/>`
+      : `<line x1="${x}" y1="${y+24}" x2="${x+6}" y2="${y+7}" stroke="${color}" stroke-width="2"/>`;
+    return `
+      <polyline points="${x},${y} ${x},${y+9} ${x+8},${y+9}" fill="none" stroke="${color}" stroke-width="1.8"/>
+      ${blade}
+      <line x1="${x}" y1="${y+24}" x2="${x}" y2="${y+32}" stroke="${color}" stroke-width="1.8"/>
+      ${extra}
+      <text x="${x-13}" y="${y+9}" fill="#94a3b8" font-size="9">${numTop}</text>
+      <text x="${x-13}" y="${y+29}" fill="#94a3b8" font-size="9">${numBot}</text>
+      <text x="${x+15}" y="${y+20}" fill="${color}" font-size="11" font-weight="bold">${label}</text>`;
+  }
+
+  function symCoil(x, y, label, baseColor, isEnergized = false, coilKind = 'KM') {
+    const color = isEnergized ? '#10b981' : baseColor;
+    const fillBg = isEnergized ? 'rgba(16, 185, 129, 0.25)' : 'none';
+    let sideBox = '';
+    if (coilKind === 'TEMP_T') {
+      // Relais temporisé Travail (On-Delay) : case gauche avec croix X
+      sideBox = `
+        <line x1="${x-9}" y1="${y+8}" x2="${x-9}" y2="${y+24}" stroke="${color}" stroke-width="1.5"/>
+        <line x1="${x-17}" y1="${y+8}" x2="${x-9}" y2="${y+24}" stroke="${color}" stroke-width="1.5"/>
+        <line x1="${x-9}" y1="${y+8}" x2="${x-17}" y2="${y+24}" stroke="${color}" stroke-width="1.5"/>`;
+    } else if (coilKind === 'TEMP_R') {
+      // Relais temporisé Repos (Off-Delay) : case gauche pleine
+      sideBox = `<rect x="${x-17}" y="${y+8}" width="8" height="16" fill="${color}"/>`;
+    }
+    const textX = coilKind === 'KM' ? x : x + 4;
+    return `
+      <line x1="${x}" y1="${y}" x2="${x}" y2="${y+8}" stroke="${color}" stroke-width="1.8"/>
+      <rect x="${x-17}" y="${y+8}" width="34" height="16" fill="${fillBg}" stroke="${color}" stroke-width="2" class="${isEnergized ? 'live-wire' : ''}"/>
+      ${sideBox}
+      <text x="${textX}" y="${y+20}" fill="${color}" font-size="10" font-weight="bold" text-anchor="middle">${label}</text>
+      <text x="${x+5}" y="${y+6}" fill="#94a3b8" font-size="9">A1</text>
+      <text x="${x+5}" y="${y+32}" fill="#94a3b8" font-size="9">A2</text>
+      <line x1="${x}" y1="${y+24}" x2="${x}" y2="${y+34}" stroke="${color}" stroke-width="1.8"/>`;
+  }
+
+  function symLamp(x, y, label, baseColor, isLit = false) {
+    const color = isLit ? baseColor : '#64748b';
+    const glow = isLit ? `<circle cx="${x}" cy="${y+20}" r="14" fill="${baseColor}" opacity="0.28" class="live-wire"/>` : '';
+    return `
+      <line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="${color}" stroke-width="1.8"/>
+      ${glow}
+      <circle cx="${x}" cy="${y+20}" r="10" fill="${isLit ? baseColor : 'none'}" fill-opacity="0.35" stroke="${color}" stroke-width="2"/>
+      <line x1="${x-7}" y1="${y+13}" x2="${x+7}" y2="${y+27}" stroke="${color}" stroke-width="1.8"/>
+      <line x1="${x+7}" y1="${y+13}" x2="${x-7}" y2="${y+27}" stroke="${color}" stroke-width="1.8"/>
+      <line x1="${x}" y1="${y+30}" x2="${x}" y2="${y+40}" stroke="${color}" stroke-width="1.8"/>
+      <text x="${x+5}" y="${y+8}" fill="#94a3b8" font-size="9">X1</text>
+      <text x="${x+5}" y="${y+38}" fill="#94a3b8" font-size="9">X2</text>
+      <text x="${x+14}" y="${y+24}" fill="${color}" font-size="11" font-weight="bold">${label}</text>`;
+  }
+
+  function symPower3P(x, y, type, label, baseColor, isClosed = false) {
+    const color = (type === 'KM' && isClosed) ? '#10b981' : baseColor;
+    let poles = '';
+    for (let i = 0; i < 3; i++) {
+      const px = x + i * 28;
+      if (type === 'Q') {
+        poles += `<line x1="${px}" y1="${y}" x2="${px}" y2="${y+10}" stroke="${color}" stroke-width="2"/>
+                  <line x1="${px-4}" y1="${y+10}" x2="${px+4}" y2="${y+10}" stroke="${color}" stroke-width="2"/>
+                  <line x1="${px}" y1="${y+10}" x2="${px}" y2="${y+32}" stroke="${color}" stroke-width="2"/>
+                  <rect x="${px-6}" y="${y+15}" width="5" height="12" fill="none" stroke="${color}" stroke-width="1.4"/>
+                  <line x1="${px}" y1="${y+32}" x2="${px}" y2="${y+42}" stroke="${color}" stroke-width="2"/>`;
+      } else if (type === 'KM') {
+        const blade = isClosed
+          ? `<line x1="${px}" y1="${y+10}" x2="${px}" y2="${y+32}" stroke="#10b981" stroke-width="2.6" class="live-wire"/>`
+          : `<line x1="${px}" y1="${y+32}" x2="${px-10}" y2="${y+12}" stroke="${color}" stroke-width="2"/>`;
+        poles += `<line x1="${px}" y1="${y}" x2="${px}" y2="${y+10}" stroke="${color}" stroke-width="2"/>
+                  <path d="M ${px} ${y+6} A 3 3 0 0 0 ${px} ${y+12}" fill="none" stroke="${color}" stroke-width="1.5"/>
+                  ${blade}
+                  <line x1="${px}" y1="${y+32}" x2="${px}" y2="${y+42}" stroke="${color}" stroke-width="2"/>`;
+      } else if (type === 'F') {
+        poles += `<polyline points="${px},${y} ${px},${y+12} ${px-6},${y+12} ${px-6},${y+28} ${px},${y+28} ${px},${y+42}" fill="none" stroke="${color}" stroke-width="2"/>`;
+      }
+    }
+    const dash = `<line x1="${x-5}" y1="${y+21}" x2="${x+52}" y2="${y+21}" stroke="${color}" stroke-width="1.3" stroke-dasharray="4,3"/>`;
+    return `${poles}${dash}<text x="${x-14}" y="${y+25}" fill="${color}" font-size="11" font-weight="bold" text-anchor="end">${label}</text>`;
+  }
+
+  /* ================= DONNÉES DES 26 VARIANTES ================= */
+  let currentVarId = 1;
+  let simState = 'STOP'; // 'STOP' | 'S1' | 'S2' | 'TEMPO' | 'FAULT'
+  let schFilter = 'ALL';
+
+  const variantsData = [
+    { id: 1, title: "Variante 1 — Enchaînement Séquentiel Direct (M1 → M2 → M3)", mode: "SEQ3",
+      cahier: "3 moteurs M1, M2, M3. Impulsion MA démarre KM1 ; FC1 arrête KM1 et démarre KM2 ; FC2 arrête KM2 et démarre KM3 ; S0 arrête tout.",
+      eq: "Sécurité : Q<sub>cmd</sub> → F1(95-96) → F2(95-96) → F3(95-96) → S0(1-2)<br/>KM1 = (MA + KM1<sub>13-14</sub>) · <span class='overline'>FC1</span> · <span class='overline'>S0</span> | KM2 = (FC1 + KM2<sub>13-14</sub>) · <span class='overline'>FC2</span> · <span class='overline'>S0</span> | KM3 = (FC2 + KM3<sub>13-14</sub>) · <span class='overline'>S0</span>",
+      b1: { btn: "MA", m: "KM1", lock: "FC1", coilKind: "KM" },
+      b2: { btn: "FC1", m: "KM2", lock: "FC2", coilKind: "KM" },
+      b3: { btn: "FC2", m: "KM3", lock: "KM1", coilKind: "KM" } },
+    { id: 2, title: "Variante 2 — Démarrage Séquentiel Temporisé (M1 puis M2 après t1)", mode: "TEMP2",
+      cahier: "Impulsion S1 démarre M1 (KM1) et le relais temporisé Travail KA1 ; après t1 = 5s, KA1(67-68) ferme et démarre M2 (KM2).",
+      eq: "KM1 = KA1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>S0</span> | KM2 = KA1<sub>67-68(t1)</sub> · <span class='overline'>S0</span>",
+      b1: { btn: "S1", m: "KM1", lock: "F2", coilKind: "KM" },
+      b2: { btn: "KM1", m: "KA1", lock: "F1", coilKind: "TEMP_T" },
+      b3: { btn: "KA1(t1)", m: "KM2", lock: "F1", tempo: "T", coilKind: "KM" } },
+    { id: 3, title: "Variante 3 — Démarrage Direct 1 Sens avec Signalisation (H1, H2, H3)", mode: "DIR1",
+      cahier: "1 moteur M1. S1 marche, S0 arrêt, F1 thermique. Signalisation séparée : H1 marche (KM1 13-14), H2 défaut (F1 97-98), H3 arrêt (KM1 21-22).",
+      eq: "KM1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>S0</span> · <span class='overline'>F1</span><br/>Signalisation : H1 = KM1<sub>13-14</sub> | H2 = F1<sub>97-98</sub> | H3 = <span class='overline'>KM1</span><sub>21-22</sub>",
+      b1: { btn: "S1", m: "KM1", lock: "F1", coilKind: "KM" }, b2: null, b3: null },
+    { id: 4, title: "Variante 4 — Inversion de Sens de Rotation (2 Sens sans Butées)", mode: "INV2",
+      cahier: "S1 commande Sens 1 (KM1), S2 commande Sens 2 (KM2) avec verrouillage électrique (KM2 NF / KM1 NF) et mécanique (∇).",
+      eq: "KM1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>KM2</span> · <span class='overline'>S0</span> | KM2 = (S2 + KM2<sub>13-14</sub>) · <span class='overline'>KM1</span> · <span class='overline'>S0</span>",
+      b1: { btn: "S1", m: "KM1", lock: "KM2", coilKind: "KM" },
+      b2: { btn: "S2", m: "KM2", lock: "KM1", coilKind: "KM" }, b3: null },
+    { id: 5, title: "Variante 5 — Inversion de Sens avec Butées de Fin de Course (FC1, FC2)", mode: "INV2",
+      cahier: "S1 (Aller KM1) jusqu'à ouverture de FC2 ; S2 (Retour KM2) jusqu'à ouverture de FC1.",
+      eq: "KM1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>FC2</span> · <span class='overline'>KM2</span> | KM2 = (S2 + KM2<sub>13-14</sub>) · <span class='overline'>FC1</span> · <span class='overline'>KM1</span>",
+      b1: { btn: "S1", m: "KM1", lock: "FC2", coilKind: "KM" },
+      b2: { btn: "S2", m: "KM2", lock: "FC1", coilKind: "KM" }, b3: null },
+    { id: 6, title: "Variante 6 — Cycle Automatique Aller-Retour avec Fin de Course", mode: "INV2",
+      cahier: "S1 lance Aller (KM1). Arrivé sur FC2, KM1 s'arrête et Retour (KM2) démarre automatiquement jusqu'à FC1.",
+      eq: "KM1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>FC2</span> · <span class='overline'>KM2</span> | KM2 = (FC2 + KM2<sub>13-14</sub>) · <span class='overline'>FC1</span> · <span class='overline'>KM1</span>",
+      b1: { btn: "S1", m: "KM1", lock: "FC2", coilKind: "KM" },
+      b2: { btn: "FC2", m: "KM2", lock: "FC1", coilKind: "KM" }, b3: null },
+    { id: 7, title: "Variante 7 — Démarrage Étoile-Triangle (Y-Δ) 1 Sens de Marche", mode: "YD1",
+      cahier: "S1 excite KM1 (Ligne), KA1 (Tempo Travail) et KM2 (Étoile). Après t1, KM2 s'ouvre et KM3 (Triangle) se ferme.",
+      eq: "KM1 = KA1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>S0</span> | KM2 = KM1 · <span class='overline'>KA1</span> · <span class='overline'>KM3</span> | KM3 = KM1 · KA1 · <span class='overline'>KM2</span>",
+      b1: { btn: "S1", m: "KM1", lock: "F1", coilKind: "KM" },
+      b2: { btn: "KM1", m: "KA1", lock: "KM3", coilKind: "TEMP_T" },
+      b3: { btn: "KA1(t1)", m: "KM3(Δ)", lock: "KM2", tempo: "T", coilKind: "KM" } },
+    { id: 8, title: "Variante 8 — Démarrage Étoile-Triangle (Y-Δ) 2 Sens de Marche", mode: "YD2",
+      cahier: "KM1 (Sens 1) ou KM2 (Sens 2) alimentent le stator ; KA1 temporise le passage de KM3 (Y) à KM4 (Δ).",
+      eq: "KM1 = (S1+KM1)·<span class='overline'>KM2</span> | KM2 = (S2+KM2)·<span class='overline'>KM1</span> | KA1 temporise KM3(Y) → KM4(Δ).",
+      b1: { btn: "S1/S2", m: "KM1/2", lock: "KM2/1", coilKind: "KM" },
+      b2: { btn: "KM1+2", m: "KA1", lock: "KM4", coilKind: "TEMP_T" },
+      b3: { btn: "KA1(t1)", m: "KM4(Δ)", lock: "KM3", tempo: "T", coilKind: "KM" } },
+    { id: 9, title: "Variante 9 — Démarrage Statorique 2 Temps 1 Sens (R1)", mode: "RES2",
+      cahier: "Temps 1 : KM1 alimente le stator via R1 et excite KA1 (Tempo Travail). Temps 2 (t1) : KM2 court-circuite R1.",
+      eq: "KM1 = KA1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>S0</span> | KM2 = KA1<sub>67-68(t1)</sub> · <span class='overline'>S0</span>",
+      b1: { btn: "S1", m: "KM1", lock: "F1", coilKind: "KM" },
+      b2: { btn: "KM1", m: "KA1", lock: "F1", coilKind: "TEMP_T" },
+      b3: { btn: "KA1(t1)", m: "KM2", lock: "F1", tempo: "T", coilKind: "KM" } },
+    { id: 10, title: "Variante 10 — Démarrage Statorique 3 Temps 1 Sens (R1, R2)", mode: "RES3",
+      cahier: "Temps 1 : KM1 (R1+R2). Temps 2 (t1) : KM2 élimine R1. Temps 3 (t2) : KM3 élimine R2.",
+      eq: "KM1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>S0</span> ; KM2 = KA1<sub>(t1)</sub> ; KM3 = KA2<sub>(t2)</sub>",
+      b1: { btn: "S1", m: "KM1", lock: "F1", coilKind: "KM" },
+      b2: { btn: "KA1(t1)", m: "KM2", lock: "F1", tempo: "T", coilKind: "KM" },
+      b3: { btn: "KA2(t2)", m: "KM3", lock: "F1", tempo: "T", coilKind: "KM" } },
+    { id: 11, title: "Variante 11 — Démarrage Statorique 2 Temps 2 Sens", mode: "INV2",
+      cahier: "KM1/KM2 inversent les phases ; KA1 (Tempo Travail) temporise KM3 (court-circuit R1).",
+      eq: "KM1 = (S1+KM1)·<span class='overline'>KM2</span> ; KM2 = (S2+KM2)·<span class='overline'>KM1</span> ; KM3 = KA1<sub>(t1)</sub>",
+      b1: { btn: "S1/S2", m: "KM1/2", lock: "KM2/1", coilKind: "KM" },
+      b2: { btn: "KM1+2", m: "KA1", lock: "F1", coilKind: "TEMP_T" },
+      b3: { btn: "KA1(t1)", m: "KM3", lock: "F1", tempo: "T", coilKind: "KM" } },
+    { id: 12, title: "Variante 12 — Démarrage Rotorique 2 Temps (Moteur à Bagues)", mode: "RES2",
+      cahier: "KM1 alimente le stator ; KA1 (Tempo Travail) commande KM2 qui court-circuite les résistances rotoriques R1.",
+      eq: "KM1 = KA1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>S0</span> ; KM2 = KA1<sub>67-68(t1)</sub>",
+      b1: { btn: "S1", m: "KM1", lock: "F1", coilKind: "KM" },
+      b2: { btn: "KM1", m: "KA1", lock: "F1", coilKind: "TEMP_T" },
+      b3: { btn: "KA1(t1)", m: "KM2", lock: "F1", tempo: "T", coilKind: "KM" } },
+    { id: 13, title: "Variante 13 — Démarrage Rotorique 3 Temps 1 Sens (R1, R2)", mode: "RES3",
+      cahier: "Temps 1 : KM1 (R1+R2 rotor). Temps 2 (t1) : KM2. Temps 3 (t2) : KM3 (court-circuit rotor).",
+      eq: "KM1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>S0</span> ; KM2 = KA1<sub>(t1)</sub> ; KM3 = KA2<sub>(t2)</sub>",
+      b1: { btn: "S1", m: "KM1", lock: "F1", coilKind: "KM" },
+      b2: { btn: "KA1(t1)", m: "KM2", lock: "F1", tempo: "T", coilKind: "KM" },
+      b3: { btn: "KA2(t2)", m: "KM3", lock: "F1", tempo: "T", coilKind: "KM" } },
+    { id: 14, title: "Variante 14 — Démarrage Rotorique 3 Temps 2 Sens", mode: "RES3",
+      cahier: "KM1/KM2 inversent le stator ; KM3 et KM4 éliminent les résistances rotoriques en 2 crans.",
+      eq: "KM1/KM2 verrouillés ; KM3 = KA1<sub>(t1)</sub> ; KM4 = KA2<sub>(t2)</sub>",
+      b1: { btn: "S1/S2", m: "KM1/2", lock: "KM2/1", coilKind: "KM" },
+      b2: { btn: "KA1(t1)", m: "KM3", lock: "F1", tempo: "T", coilKind: "KM" },
+      b3: { btn: "KA2(t2)", m: "KM4", lock: "F1", tempo: "T", coilKind: "KM" } },
+    { id: 15, title: "Variante 15 — Moteur 2 Vitesses à Enroulements Séparés (PV / GV)", mode: "INV2",
+      cahier: "KM1 commande Petite Vitesse (PV), KM2 commande Grande Vitesse (GV) avec verrouillage mutuel.",
+      eq: "KM1 = (S1_PV + KM1<sub>13-14</sub>) · <span class='overline'>KM2</span> · <span class='overline'>S0</span> | KM2 = (S2_GV + KM2<sub>13-14</sub>) · <span class='overline'>KM1</span> · <span class='overline'>S0</span>",
+      b1: { btn: "S1(PV)", m: "KM1", lock: "KM2", coilKind: "KM" },
+      b2: { btn: "S2(GV)", m: "KM2", lock: "KM1", coilKind: "KM" }, b3: null },
+    { id: 16, title: "Variante 16 — Moteur 2 Vitesses Couplage Dahlander (Δ / YY)", mode: "YD1",
+      cahier: "PV (Δ) : KM1 seul. GV (YY) : KM2 (alimentation 2U-2V-2W) + KM3 (point étoile 1U-1V-1W).",
+      eq: "KM1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>KM2</span> ; KM2 = KM3 = (S2 + KM2<sub>13-14</sub>) · <span class='overline'>KM1</span>",
+      b1: { btn: "S1(PV)", m: "KM1(Δ)", lock: "KM2", coilKind: "KM" },
+      b2: { btn: "S2(GV)", m: "KM2", lock: "KM1", coilKind: "KM" },
+      b3: { btn: "KM2", m: "KM3(Y)", lock: "KM1", coilKind: "KM" } },
+    { id: 17, title: "Variante 17 — Dahlander 2 Vitesses 2 Sens de Rotation", mode: "YD2",
+      cahier: "KM1/KM2 choisissent le sens, KM3 enclenche PV (Δ) ou KM4+KM5 enclenchent GV (YY).",
+      eq: "KM1/KM2 verrouillés ; KM3(PV) verrouillé avec KM4+KM5(GV).",
+      b1: { btn: "S1/S2", m: "KM1/2", lock: "KM2/1", coilKind: "KM" },
+      b2: { btn: "S3(PV)", m: "KM3(Δ)", lock: "KM4", coilKind: "KM" },
+      b3: { btn: "S4(GV)", m: "KM4/5", lock: "KM3", coilKind: "KM" } },
+    { id: 18, title: "Variante 18 — Freinage par Contre-Courant 1 Sens (Capteur B1)", mode: "INV2",
+      cahier: "KM1 marche avant ; S0 ouvre KM1 et ferme KM2 (inversion 2 phases) jusqu'à ouverture du capteur centrifuge B1.",
+      eq: "KM1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>S0</span> · <span class='overline'>KM2</span> | KM2 = S0 · B1<sub>NO</sub> · <span class='overline'>KM1</span>",
+      b1: { btn: "S1", m: "KM1", lock: "KM2", coilKind: "KM" },
+      b2: { btn: "S0·B1", m: "KM2(Fr)", lock: "KM1", coilKind: "KM" }, b3: null },
+    { id: 19, title: "Variante 19 — Freinage par Injection de Courant Continu (Tempo Repos)", mode: "INV2",
+      cahier: "S0 coupe KM1 et déclenche KA1 (Tempo Repos, carré plein) qui maintient KM2 (injection 24V CC) pendant t1.",
+      eq: "KM1 = (S1 + KM1<sub>13-14</sub>) · <span class='overline'>S0</span> ; KM2 = KA1<sub>(Repos t1)</sub> · <span class='overline'>KM1</span>",
+      b1: { btn: "S1", m: "KM1", lock: "KM2", coilKind: "KM" },
+      b2: { btn: "S1", m: "KA1", lock: "F1", coilKind: "TEMP_R" },
+      b3: { btn: "KA1(t1)", m: "KM2(DC)", lock: "KM1", tempo: "R", coilKind: "KM" } },
+    { id: 20, title: "Variante 20 — Station de Pompage (2 Pompes + Capteurs Niveau B1, B2)", mode: "TEMP2",
+      cahier: "Niveau bas B1 démarre M1 ; niveau haut B2 démarre M2 en renfort ; niveau B0 arrête tout.",
+      eq: "KM1 = (B1 + KM1<sub>13-14</sub>) · <span class='overline'>B0</span> ; KM2 = (B2 + KM2<sub>13-14</sub>) · <span class='overline'>B0</span>",
+      b1: { btn: "B1", m: "KM1", lock: "B0", coilKind: "KM" },
+      b2: { btn: "B2", m: "KM2", lock: "B0", coilKind: "KM" }, b3: null },
+    { id: 21, title: "Variante 21 — Monte-Charge 2 Niveaux avec Sécurité Porte SP", mode: "INV2",
+      cahier: "Contact de porte SP fermé obligatoire. S2 monte (KM1) jusqu'à FC_H ; S1 descend (KM2) jusqu'à FC_B.",
+      eq: "KM1 = SP · (S2 + KM1) · <span class='overline'>FC_H</span> · <span class='overline'>KM2</span> ; KM2 = SP · (S1 + KM2) · <span class='overline'>FC_B</span> · <span class='overline'>KM1</span>",
+      b1: { btn: "S2(H)", m: "KM1", lock: "FC_H", coilKind: "KM" },
+      b2: { btn: "S1(B)", m: "KM2", lock: "FC_B", coilKind: "KM" }, b3: null },
+    { id: 22, title: "Variante 22 — Convoyeur + Broyeur (Ordre de Démarrage Obligatoire)", mode: "TEMP2",
+      cahier: "Le convoyeur M2 (KM2) doit démarrer en premier avant d'autoriser le broyeur M1 (KM1).",
+      eq: "KM2 = (S2 + KM2<sub>13-14</sub>) · <span class='overline'>S0</span> ; KM1 = KM2<sub>NO</sub> · (S1 + KM1<sub>13-14</sub>) · <span class='overline'>S0</span>",
+      b1: { btn: "S2", m: "KM2", lock: "F2", coilKind: "KM" },
+      b2: { btn: "KM2·S1", m: "KM1", lock: "F1", coilKind: "KM" }, b3: null },
+    { id: 23, title: "Variante 23 — Arrêt en Cascade Inverse (Relais Tempo Repos KA1, KA2)", mode: "SEQ3",
+      cahier: "Arrêt S0 coupe M3 immédiatement, puis M2 après t1 (KA1 Repos), puis M1 après t2 (KA2 Repos).",
+      eq: "Démarrage direct M1→M2→M3 ; Arrêt temporisé repos sur KA1(t1) et KA2(t2).",
+      b1: { btn: "S1", m: "KM1", lock: "F1", coilKind: "KM" },
+      b2: { btn: "S0", m: "KA1", lock: "F2", coilKind: "TEMP_R" },
+      b3: { btn: "KA1(t1)", m: "KA2", lock: "F3", tempo: "R", coilKind: "TEMP_R" } },
+    { id: 24, title: "Variante 24 — Compresseur Étoile-Triangle + Pressostat P", mode: "YD1",
+      cahier: "Pressostat P lance automatiquement le démarrage Y-Δ via KA1 (Tempo Travail) quand la pression baisse.",
+      eq: "KM1 = KA1 = P · <span class='overline'>F1</span> ; KM2(Y) = KM1 · <span class='overline'>KA1</span> ; KM3(Δ) = KM1 · KA1",
+      b1: { btn: "Press. P", m: "KM1", lock: "F1", coilKind: "KM" },
+      b2: { btn: "KM1", m: "KA1", lock: "KM3", coilKind: "TEMP_T" },
+      b3: { btn: "KA1(t1)", m: "KM3(Δ)", lock: "KM2", tempo: "T", coilKind: "KM" } },
+    { id: 25, title: "Variante 25 — Mélangeur 2 Vitesses Temporisées (PV puis GV)", mode: "INV2",
+      cahier: "S1 démarre Petite Vitesse (KM1) et KA1 (Tempo Travail) pendant t1 = 10s, puis bascule en Grande Vitesse (KM2).",
+      eq: "KM1 = (S1 + KM1) · <span class='overline'>KA1(t1)</span> ; KM2 = (KA1 + KM2) · <span class='overline'>KM1</span>",
+      b1: { btn: "S1", m: "KM1(PV)", lock: "KA1", coilKind: "KM" },
+      b2: { btn: "S1", m: "KA1", lock: "F1", coilKind: "TEMP_T" },
+      b3: { btn: "KA1(t1)", m: "KM2(GV)", lock: "KM1", tempo: "T", coilKind: "KM" } },
+    { id: 26, title: "Variante 26 — Poste de Perçage Automatisé (Broche M1 + Avance M2)", mode: "SEQ3",
+      cahier: "S1 démarre broche M1 (KM1) et descente M2 (KM2) jusqu'à FC_bas, puis remontée (KM3) jusqu'à FC_haut.",
+      eq: "KM1 = (S1+KM1)·<span class='overline'>FC_H</span> ; KM2 = (S1+KM2)·<span class='overline'>FC_B</span> ; KM3 = (FC_B+KM3)·<span class='overline'>FC_H</span>",
+      b1: { btn: "S1", m: "KM1(Br)", lock: "FC_H", coilKind: "KM" },
+      b2: { btn: "S1", m: "KM2(Des)", lock: "FC_B", coilKind: "KM" },
+      b3: { btn: "FC_B", m: "KM3(Mon)", lock: "FC_H", coilKind: "KM" } }
+  ];
+
+  function populateVariants() {
+    const sel = document.getElementById('var-select');
+    sel.innerHTML = variantsData.map(v => `<option value="${v.id}">${v.title}</option>`).join('');
+    selectVariant(1);
+  }
+
+  function changeVar(delta) {
+    let next = currentVarId + delta;
+    if (next < 1) next = 26;
+    if (next > 26) next = 1;
+    document.getElementById('var-select').value = next;
+    selectVariant(next);
+  }
+
+  function selectVariant(id) {
+    currentVarId = id;
+    setSimState('STOP');
+  }
+
+  function setSimState(newState) {
+    simState = newState;
+    const v = variantsData.find(item => item.id === currentVarId) || variantsData[0];
+
+    // Style actif sur les boutons d'état
+    ['S1', 'S2', 'TEMPO', 'FAULT', 'STOP'].forEach(st => {
+      const btn = document.getElementById('sim-btn-' + st);
+      if (!btn) return;
+      if (st === newState) {
+        if (st === 'FAULT') btn.className = 'px-3 py-2.5 rounded-xl border-2 border-rose-500 bg-rose-950/60 text-rose-200 text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer shadow-lg';
+        else if (st === 'STOP') btn.className = 'px-3 py-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-950/60 text-emerald-200 text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer shadow-lg';
+        else btn.className = 'px-3 py-2.5 rounded-xl border-2 border-amber-400 bg-amber-950/50 text-amber-200 text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer shadow-lg';
+      } else {
+        btn.className = 'px-3 py-2.5 rounded-xl border border-slate-600 bg-slate-900/60 hover:border-sky-400 text-slate-200 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition';
+      }
+    });
+
+    const banner = document.getElementById('sim-live-banner');
+    if (newState === 'STOP') banner.innerHTML = 'État actif : <span class="text-sky-400 font-bold">Arrêt / Repos (S0)</span> — Bobines désexcitées, voyant <span class="text-sky-400 font-bold">H3 (Arrêt)</span> allumé.';
+    if (newState === 'S1') banner.innerHTML = `État actif : <span class="text-emerald-400 font-bold">Marche Sens 1 (S1)</span> — Bobine <strong>${v.b1 ? v.b1.m : 'KM1'}</strong> excitée, moteur alimenté, voyant <span class="text-emerald-400 font-bold">H1 (Marche)</span> allumé.`;
+    if (newState === 'S2') banner.innerHTML = `État actif : <span class="text-emerald-400 font-bold">Marche Sens 2 (S2)</span> — Bobine <strong>${v.b2 ? v.b2.m : 'KM2'}</strong> excitée, verrouillage électrique actif, voyant <span class="text-emerald-400 font-bold">H1</span> allumé.`;
+    if (newState === 'TEMPO') banner.innerHTML = `État actif : <span class="text-amber-400 font-bold">Fin Temporisation (KA1/KA2)</span> — Commutation étape finale <strong>${v.b3 ? v.b3.m : (v.b2 ? v.b2.m : 'KM2')}</strong> active, voyant <span class="text-emerald-400 font-bold">H1</span> allumé.`;
+    if (newState === 'FAULT') banner.innerHTML = 'État actif : <span class="text-rose-400 font-bold">Défaut Thermique (F1)</span> — Contact F1(95-96) ouvert, F1(97-98) fermé, voyant <span class="text-rose-400 font-bold">H2 (Défaut)</span> allumé.';
+
+    renderVariant(currentVarId);
+  }
+
+  function setSchFilter(f) {
+    schFilter = f;
+    ['ALL', 'PUISS', 'CMD', 'SIG', 'CHR'].forEach(k => {
+      const btn = document.getElementById('flt-' + k);
+      if (!btn) return;
+      btn.className = k === f
+        ? 'px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold cursor-pointer'
+        : 'px-3 py-1.5 rounded-lg app-input text-xs font-bold cursor-pointer';
+    });
+    renderVariant(currentVarId);
+  }
+
+  function buildNormalizedSVG(v) {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const wire = isLight ? '#1e293b' : '#cbd5e1';
+    const subWire = isLight ? '#475569' : '#64748b';
+
+    // Calcul des états actifs selon le bouton du pupitre
+    const isFault = simState === 'FAULT';
+    const b1Active = !isFault && (simState === 'S1' || (simState === 'TEMPO' && (v.mode === 'YD1' || v.mode === 'YD2' || v.mode === 'RES2' || v.mode === 'TEMP2')));
+    const b2Active = !isFault && ((simState === 'S2' && v.b2 !== null) || (simState === 'S1' && (v.mode === 'YD1' || v.mode === 'RES2' || v.mode === 'TEMP2')));
+    const b3Active = !isFault && (simState === 'TEMPO' && v.b3 !== null);
+    const anyMotorRun = b1Active || b2Active || b3Active;
+
+    /* ---- 1. CIRCUIT DE PUISSANCE ---- */
+    let powerBody = '';
+    if (v.mode === 'INV2' || v.mode === 'YD2') {
+      powerBody = `
+        ${symPower3P(85, 95, 'KM', 'KM1', '#10b981', b1Active)}
+        <line x1="147" y1="116" x2="183" y2="116" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <polygon points="159,110 171,110 165,122" fill="none" stroke="#f43f5e" stroke-width="1.6"/>
+        ${symPower3P(190, 95, 'KM', 'KM2', '#3b82f6', b2Active)}
+        <line x1="85" y1="78" x2="190" y2="78" stroke="${wire}" stroke-width="1.5"/>
+        <line x1="113" y1="83" x2="218" y2="83" stroke="${wire}" stroke-width="1.5"/>
+        <line x1="141" y1="88" x2="246" y2="88" stroke="${wire}" stroke-width="1.5"/>
+        <line x1="85" y1="142" x2="190" y2="142" stroke="${wire}" stroke-width="1.5"/>
+        <line x1="113" y1="147" x2="218" y2="147" stroke="${wire}" stroke-width="1.5"/>
+        <line x1="141" y1="152" x2="246" y2="152" stroke="${wire}" stroke-width="1.5"/>`;
+    } else if (v.mode === 'YD1') {
+      powerBody = `
+        ${symPower3P(70, 95, 'KM', 'KM1', '#10b981', b1Active)}
+        ${symPower3P(170, 95, 'KM', 'KM2(Y)', '#f59e0b', b2Active && !b3Active)}
+        ${symPower3P(260, 95, 'KM', 'KM3(Δ)', '#3b82f6', b3Active)}
+        <line x1="170" y1="95" x2="226" y2="95" stroke="#f59e0b" stroke-width="2.2"/>`;
+    } else if (v.mode === 'RES2' || v.mode === 'RES3') {
+      powerBody = `
+        ${symPower3P(85, 92, 'KM', 'KM1', '#10b981', b1Active)}
+        <rect x="80" y="138" width="10" height="22" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+        <rect x="108" y="138" width="10" height="22" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+        <rect x="136" y="138" width="10" height="22" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="72" y="153" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="end">R1</text>
+        ${symPower3P(190, 130, 'KM', 'KM2', '#3b82f6', b3Active)}`;
+    } else {
+      powerBody = `${symPower3P(130, 102, 'KM', 'KM1', '#10b981', b1Active)}`;
+    }
+
+    const motorColor = anyMotorRun ? '#10b981' : '#38bdf8';
+    const puissCard = `
+      <div class="app-card overflow-hidden border-slate-700">
+        <div class="bg-slate-900 px-3.5 py-2.5 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold tracking-wide text-sky-400 uppercase">1. CIRCUIT DE PUISSANCE (400V 3~)</span>
+          <span class="text-[11px] font-semibold text-slate-400">Q1 • KM • F1 • M3~</span>
+        </div>
+        <div class="svg-scroll-wrap border-0 rounded-none flex justify-center">
+          <svg width="330" height="285" viewBox="0 0 330 285" class="max-w-full h-auto">
+            <text x="130" y="22" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">L1</text>
+            <text x="158" y="22" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">L2</text>
+            <text x="186" y="22" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">L3</text>
+            ${symPower3P(130, 28, 'Q', 'Q1', '#f59e0b', true)}
+            ${powerBody}
+            ${symPower3P(130, 178, 'F', 'F1', '#f43f5e', false)}
+            <line x1="130" y1="220" x2="145" y2="236" stroke="${anyMotorRun ? '#10b981' : wire}" stroke-width="2"/>
+            <line x1="158" y1="220" x2="158" y2="232" stroke="${anyMotorRun ? '#10b981' : wire}" stroke-width="2"/>
+            <line x1="186" y1="220" x2="171" y2="236" stroke="${anyMotorRun ? '#10b981' : wire}" stroke-width="2"/>
+            <circle cx="158" cy="255" r="24" fill="${anyMotorRun ? 'rgba(16,185,129,0.18)' : 'none'}" stroke="${motorColor}" stroke-width="2.4" class="${anyMotorRun ? 'live-wire' : ''}"/>
+            <text x="158" y="253" fill="${motorColor}" font-size="12" font-weight="bold" text-anchor="middle">M</text>
+            <text x="158" y="267" fill="${motorColor}" font-size="11" font-weight="bold" text-anchor="middle">3 ~</text>
+            <polyline points="134,255 117,255 117,272" fill="none" stroke="#10b981" stroke-width="1.8"/>
+            <line x1="109" y1="272" x2="125" y2="272" stroke="#10b981" stroke-width="1.8"/>
+            <line x1="112" y1="276" x2="122" y2="276" stroke="#10b981" stroke-width="1.6"/>
+          </svg>
+        </div>
+      </div>`;
+
+    /* ---- 2. CIRCUIT DE COMMANDE (EN-TÊTE FLEX-WRAP ANTI-CHEVAUCHEMENT) ---- */
+    function renderBranch(bx, br, baseColor, isActive) {
+      if (!br) return '';
+      const isTimerCoil = br.coilKind === 'TEMP_T' || br.coilKind === 'TEMP_R';
+      const coilColor = br.coilKind === 'TEMP_T' ? '#f59e0b' : (br.coilKind === 'TEMP_R' ? '#8b5cf6' : baseColor);
+      const wireCol = isActive ? '#10b981' : wire;
+      return `
+        ${symNO(bx, 108, br.btn, '3', '4', baseColor, isActive, !br.tempo && !isTimerCoil, br.tempo || '')}
+        ${!isTimerCoil ? `
+          <line x1="${bx}" y1="108" x2="${bx+46}" y2="108" stroke="${subWire}" stroke-width="1.5"/>
+          ${symNO(bx+46, 108, br.m, '13', '14', '#10b981', isActive, false, '')}
+          <line x1="${bx}" y1="140" x2="${bx+46}" y2="140" stroke="${isActive ? '#10b981' : subWire}" stroke-width="1.5"/>
+        ` : ''}
+        ${symNF(bx, 146, br.lock, '61', '62', '#f43f5e', false, false, false)}
+        ${symCoil(bx, 188, br.m, coilColor, isActive, br.coilKind || 'KM')}
+        <line x1="${bx}" y1="222" x2="${bx}" y2="255" stroke="${wireCol}" stroke-width="1.8"/>`;
+    }
+
+    const cmdRailColor = isFault ? '#f43f5e' : '#10b981';
+    const cmdCard = `
+      <div class="app-card overflow-hidden border-slate-700">
+        <div class="bg-slate-900 px-3.5 py-2.5 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold tracking-wide text-emerald-400 uppercase">2. CIRCUIT DE COMMANDE (24V ~ / 230V ~)</span>
+          <span class="text-xs font-bold text-sky-400">Bobines KM &amp; KA</span>
+        </div>
+        <div class="svg-scroll-wrap border-0 rounded-none flex justify-center">
+          <svg width="390" height="285" viewBox="0 0 390 285" class="max-w-full h-auto">
+            <line x1="25" y1="22" x2="140" y2="22" stroke="#f43f5e" stroke-width="2.2"/>
+            <text x="28" y="17" fill="#f43f5e" font-size="11" font-weight="bold">L (24V / 230V)</text>
+            ${symNF(65, 22, 'F1', '95', '96', '#f43f5e', isFault, false, true)}
+            ${symNF(65, 58, 'S0', '1', '2', '#f43f5e', false, true, false)}
+            <line x1="65" y1="94" x2="65" y2="106" stroke="${cmdRailColor}" stroke-width="2"/>
+            <line x1="65" y1="106" x2="${v.b3 ? 310 : (v.b2 ? 195 : 120)}" y2="106" stroke="${isFault ? '#64748b' : '#10b981'}" stroke-width="2"/>
+            ${renderBranch(65, v.b1, '#38bdf8', b1Active)}
+            ${renderBranch(195, v.b2, '#10b981', b2Active)}
+            ${renderBranch(310, v.b3, '#8b5cf6', b3Active)}
+            <line x1="25" y1="255" x2="365" y2="255" stroke="#38bdf8" stroke-width="2.2"/>
+            <text x="28" y="272" fill="#38bdf8" font-size="11" font-weight="bold">N (Neutre)</text>
+          </svg>
+        </div>
+      </div>`;
+
+    /* ---- 3. CIRCUIT DE SIGNALISATION SÉPARÉ (H1, H2, H3) ---- */
+    const sigCard = `
+      <div class="app-card overflow-hidden border-slate-700">
+        <div class="bg-slate-900 px-3.5 py-2.5 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold tracking-wide text-amber-400 uppercase">3. CIRCUIT DE SIGNALISATION</span>
+          <span class="text-[11px] font-semibold text-slate-400">H1 • H2 • H3 (X1-X2)</span>
+        </div>
+        <div class="svg-scroll-wrap border-0 rounded-none flex justify-center">
+          <svg width="330" height="285" viewBox="0 0 330 285" class="max-w-full h-auto">
+            <line x1="25" y1="28" x2="300" y2="28" stroke="#f59e0b" stroke-width="2.2"/>
+            <text x="28" y="22" fill="#f59e0b" font-size="10" font-weight="bold">L_Sig</text>
+
+            <!-- H1 : Marche (KM1 NO 13-14) -->
+            <line x1="65" y1="28" x2="65" y2="55" stroke="${wire}" stroke-width="1.8"/>
+            ${symNO(65, 55, 'KM1', '13', '14', '#10b981', anyMotorRun)}
+            <line x1="65" y1="87" x2="65" y2="150" stroke="${anyMotorRun ? '#10b981' : wire}" stroke-width="1.8"/>
+            ${symLamp(65, 150, 'H1', '#10b981', anyMotorRun)}
+            <line x1="65" y1="190" x2="65" y2="245" stroke="${wire}" stroke-width="1.8"/>
+            <text x="65" y="264" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">Marche</text>
+
+            <!-- H2 : Défaut Thermique (F1 NO 97-98) -->
+            <line x1="165" y1="28" x2="165" y2="55" stroke="${wire}" stroke-width="1.8"/>
+            ${symNO(165, 55, 'F1', '97', '98', '#f43f5e', isFault)}
+            <line x1="165" y1="87" x2="165" y2="150" stroke="${isFault ? '#f43f5e' : wire}" stroke-width="1.8"/>
+            ${symLamp(165, 150, 'H2', '#f43f5e', isFault)}
+            <line x1="165" y1="190" x2="165" y2="245" stroke="${wire}" stroke-width="1.8"/>
+            <text x="165" y="264" fill="#f43f5e" font-size="10" font-weight="bold" text-anchor="middle">Défaut</text>
+
+            <!-- H3 : Arrêt / Repos (Contacts NF KM1 & KM2 21-22 en série) -->
+            <line x1="255" y1="28" x2="255" y2="55" stroke="${wire}" stroke-width="1.8"/>
+            ${symNF(255, 55, 'KM1', '21', '22', '#38bdf8', b1Active)}
+            ${v.b2 ? symNF(255, 92, 'KM2', '21', '22', '#38bdf8', b2Active || b3Active) : `<line x1="255" y1="87" x2="255" y2="124" stroke="${wire}" stroke-width="1.8"/>`}
+            <line x1="255" y1="124" x2="255" y2="150" stroke="${!anyMotorRun ? '#38bdf8' : wire}" stroke-width="1.8"/>
+            ${symLamp(255, 150, 'H3', '#38bdf8', !anyMotorRun)}
+            <line x1="255" y1="190" x2="255" y2="245" stroke="${wire}" stroke-width="1.8"/>
+            <text x="255" y="264" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">Arrêt</text>
+
+            <line x1="25" y1="245" x2="300" y2="245" stroke="#38bdf8" stroke-width="2.2"/>
+            <text x="28" y="262" fill="#38bdf8" font-size="10" font-weight="bold">N</text>
+          </svg>
+        </div>
+      </div>`;
+
+    /* ---- 4. CHRONOGRAMME DES SÉQUENCES SYNCHRONISÉ ---- */
+    const b1Name = v.b1 ? v.b1.m : 'KM1';
+    const b2Name = v.b2 ? v.b2.m : 'KM2';
+    const b3Name = v.b3 ? v.b3.m : 'KM3';
+
+    let p1 = "85,95 120,95 120,73 320,73 320,95 650,95";
+    let p2 = "85,132 320,132 320,110 490,110 490,132 650,132";
+    let p3 = "85,169 490,169 490,147 620,147 620,169 650,169";
+
+    if (v.mode === 'YD1' || v.mode === 'YD2' || v.mode === 'RES2' || v.mode === 'TEMP2') {
+      p1 = "85,95 120,95 120,73 610,73 610,95 650,95";
+      p2 = "85,132 120,132 120,110 330,110 330,132 650,132";
+      p3 = "85,169 330,169 330,147 610,147 610,169 650,169";
+    } else if (v.mode === 'DIR1') {
+      p1 = "85,95 120,95 120,73 560,73 560,95 650,95";
+      p2 = "85,132 650,132";
+      p3 = "85,169 650,169";
+    }
+
+    // Curseur temporel synchronisé avec l'état simulé
+    let cursorX = 95;
+    let cursorLabel = "t0 (Repos)";
+    if (simState === 'S1') { cursorX = 210; cursorLabel = "Phase 1 (S1 actif)"; }
+    else if (simState === 'S2') { cursorX = 400; cursorLabel = "Phase 2 (S2 actif)"; }
+    else if (simState === 'TEMPO') { cursorX = 540; cursorLabel = "Fin Tempo (t1/t2)"; }
+    else if (simState === 'FAULT') { cursorX = 635; cursorLabel = "Défaut F1"; }
+
+    const chronoCard = `
+      <div class="app-card overflow-hidden border-slate-700">
+        <div class="bg-slate-900 px-3.5 py-2.5 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold tracking-wide text-sky-400 uppercase">4. CHRONOGRAMME DES SÉQUENCES (Variante ${v.id})</span>
+          <span class="text-xs font-bold text-amber-400">Curseur : ${cursorLabel}</span>
+        </div>
+        <div class="svg-scroll-wrap border-0 rounded-none flex justify-center">
+          <svg width="690" height="190" viewBox="0 0 690 190" class="max-w-full h-auto">
+            <!-- Repères verticaux pointillés -->
+            <line x1="120" y1="22" x2="120" y2="178" stroke="#475569" stroke-width="1" stroke-dasharray="4,3"/>
+            <line x1="330" y1="22" x2="330" y2="178" stroke="#475569" stroke-width="1" stroke-dasharray="4,3"/>
+            <line x1="490" y1="22" x2="490" y2="178" stroke="#475569" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="225" y="18" fill="#94a3b8" font-size="10" text-anchor="middle">← Phase 1 / Tempo t1 →</text>
+            <text x="410" y="18" fill="#94a3b8" font-size="10" text-anchor="middle">← Phase 2 / t2 →</text>
+
+            <!-- Curseur interactif temps réel -->
+            <line x1="${cursorX}" y1="22" x2="${cursorX}" y2="180" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3,2"/>
+            <circle cx="${cursorX}" cy="22" r="4" fill="#f43f5e"/>
+
+            <!-- Impulsion / Bouton -->
+            <text x="12" y="54" fill="#f59e0b" font-size="11" font-weight="bold">${v.b1 ? v.b1.btn : 'MA'}</text>
+            <polyline points="85,58 120,58 120,40 165,40 165,58 650,58" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
+
+            <!-- Voie 1 -->
+            <text x="12" y="90" fill="#10b981" font-size="11" font-weight="bold">${b1Name}</text>
+            <polyline points="${p1}" fill="none" stroke="#10b981" stroke-width="2.6"/>
+
+            <!-- Voie 2 -->
+            <text x="12" y="127" fill="#3b82f6" font-size="11" font-weight="bold">${v.b2 ? b2Name : '—'}</text>
+            <polyline points="${p2}" fill="none" stroke="#3b82f6" stroke-width="2.6"/>
+
+            <!-- Voie 3 -->
+            <text x="12" y="164" fill="#8b5cf6" font-size="11" font-weight="bold">${v.b3 ? b3Name : '—'}</text>
+            <polyline points="${p3}" fill="none" stroke="#8b5cf6" stroke-width="2.6"/>
+          </svg>
+        </div>
+      </div>`;
+
+    if (schFilter === 'PUISS') return puissCard;
+    if (schFilter === 'CMD') return cmdCard;
+    if (schFilter === 'SIG') return sigCard;
+    if (schFilter === 'CHR') return chronoCard;
+
+    return `
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        ${puissCard}
+        ${cmdCard}
+        ${sigCard}
+      </div>
+      ${chronoCard}`;
+  }
+
+  function renderVariant(id) {
+    const v = variantsData.find(item => item.id === id) || variantsData[0];
+    document.getElementById('var-details').innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="app-input p-3.5 border-l-4 border-sky-500 text-xs sm:text-sm">
+          <strong class="text-sky-400">Cahier des charges :</strong><br/>${v.cahier}
+        </div>
+        <div class="app-input p-3.5 border-l-4 border-emerald-500 font-mono text-xs sm:text-sm overflow-x-auto">
+          <strong class="text-emerald-400">Équations Booléennes :</strong><br/>${v.eq}
+        </div>
+      </div>
+      ${buildNormalizedSVG(v)}
+    `;
+  }
+
+  /* ================= MODULE 8 : QUIZ EFF ================= */
+  const quizQuestions = [
+    { q: "1. Moteur 230 V / 400 V sur réseau 400 V triphasé : quel couplage choisir ?", opts: ["Triangle (Δ)", "Étoile (Y)", "Impossible"], ans: 1 },
+    { q: "2. Vitesse de synchronisme Ns pour 4 pôles (2p = 4) à 50 Hz ?", opts: ["3000 tr/min", "1500 tr/min", "1000 tr/min"], ans: 1 },
+    { q: "3. Pertes Joule statoriques Pjs avec résistance R mesurée entre 2 bornes ?", opts: ["3 × R × I²", "(3/2) × R × I²", "R × I²"], ans: 1 },
+    { q: "4. En démarrage Étoile-Triangle, le courant de démarrage est divisé par :", opts: ["2", "√3", "3"], ans: 2 },
+    { q: "5. Contact du relais thermique F1 qui ouvre la commande en surcharge ?", opts: ["13-14", "95-96", "97-98"], ans: 1 },
+    { q: "6. Le démarrage par résistances rotoriques s'applique uniquement :", opts: ["Moteur à cage d'écureuil", "Moteur à rotor bobiné (à bagues)", "Moteur monophasé"], ans: 1 },
+    { q: "7. À vide, le glissement g vaut environ :", opts: ["0 (g ≈ 0)", "1 (g = 1)", "0,5"], ans: 0 },
+    { q: "8. Dans l'essai à vide, Pfs + Pméc est égal à :", opts: ["Pa0 − Pjs0", "Pa0 + Pjs0", "Pu0"], ans: 0 }
+  ];
+
+  function renderQuiz() {
+    document.getElementById('quiz-container').innerHTML = quizQuestions.map((item, idx) => `
+      <div class="app-input p-4 space-y-2">
+        <p class="font-bold text-xs sm:text-sm">${item.q}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          ${item.opts.map((opt, oIdx) => `
+            <button onclick="checkQuiz(this, ${idx}, ${oIdx})" class="p-2.5 rounded-xl border border-slate-600 text-left text-xs sm:text-sm font-semibold hover:border-sky-400 cursor-pointer transition">
+              ${opt}
+            </button>`).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function checkQuiz(btn, qIdx, oIdx) {
+    const buttons = btn.parentElement.querySelectorAll('button');
+    buttons.forEach((b, i) => {
+      b.disabled = true;
+      if (i === quizQuestions[qIdx].ans) {
+        b.className = 'p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 text-left text-xs sm:text-sm font-bold';
+      } else if (i === oIdx) {
+        b.className = 'p-2.5 rounded-xl border-2 border-rose-500 bg-rose-500/20 text-rose-300 text-left text-xs sm:text-sm font-bold';
+      }
+    });
+  }
+
+  /* INITIALISATION */
+  updateProgressUI();
+  calcDirect();
+  calcInverse();
+  drawPlaque('Y');
+  simYD('STOP');
+  populateVariants();
+  renderQuiz();
+</script>
+</body>
+</html>
